@@ -12,99 +12,212 @@ import CustomButton from '../../../Components/CustomButton';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../Assets/Themes';
-import { APIRoutes } from '../../../Api/ApiRoutes';
-import { postRequest } from '../../../Api/NetworkCalls';
+import {APIRoutes} from '../../../Api/ApiRoutes';
+import {getRequest, postRequest} from '../../../Api/NetworkCalls';
+import axios from 'axios';
+import {Enum, ERROR_MSG} from '../../../Constants/Enum';
+import {setApiKey, setUserData} from '../../../Redux/slicers/userDataSlice';
+import {isValidEmail, isValidPassword, validateError} from '../../../Utils';
+import {useDispatch} from 'react-redux';
 
 const SignUp = ({navigation}) => {
-  const [email, setEmail] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [LastName, setLastName] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [userName, setUserName] = useState('');
-  const [familyName, setFamilyName] = useState('');
+  const dispatch = useDispatch();
+  const [firstName, setFirstName] = useState({value: '', error: false});
+  const [LastName, setLastName] = useState({value: '', error: false});
+  const [confirmPassword, setConfirmPassword] = useState({
+    value: '',
+    error: false,
+  });
+  const [userName, setUserName] = useState({value: '', error: false});
+  const [familyName, setFamilyName] = useState({value: '', error: false});
   const [invitation, setInvitation] = useState('');
+  const [email, setEmail] = useState({value: '', error: false});
+  const [password, setPassword] = useState({value: '', error: false});
 
-  const SignUpApi = async () => {
-    let headers = {
-      'Content-Type': 'application/json',
-    };
+  const checkValidation = () => {
+    let checked = true;
+    if (!firstName?.value) {
+      setFirstName({value: firstName?.value, error: true});
+      checked = false;
+    }
+    if (!LastName?.value) {
+      setLastName({value: LastName?.value, error: true});
+      checked = false;
+    }
+    if (!userName?.value) {
+      setUserName({value: userName?.value, error: true});
+      checked = false;
+    }
+    if (!familyName?.value) {
+      setFamilyName({value: familyName?.value, error: true});
+      checked = false;
+    }
+    if (!isValidEmail(email?.value)) {
+      setEmail({value: email?.value, error: true});
+      checked = false;
+    }
+    if (!isValidPassword(password?.value)) {
+      setPassword({value: password?.value, error: true});
+      checked = false;
+    }
+    if (!confirmPassword?.value || confirmPassword?.value !== password?.value) {
+      setConfirmPassword({value: confirmPassword?.value, error: true});
+      checked = false;
+    }
+    if (checked) {
+      signUpAPI();
+    }
+  };
+
+  const signUpAPI = async () => {
     let obj = {
-      email: email,
-      first_name: firstName,
-      last_name: LastName,
-      password1: password,
-      password2: confirmPassword,
-      username: userName,
-      family_name: familyName,
+      email: email?.value,
+      first_name: firstName?.value,
+      last_name: LastName?.value,
+      password1: password?.value,
+      password2: confirmPassword?.value,
+      username: userName?.value,
+      family_name: familyName?.value,
       invitation_token: invitation,
     };
-    await postRequest(APIRoutes.SignUp, obj, headers)
-      .then(res => {
-        console.log('res umar:', res.data);
+    await postRequest(APIRoutes.SignUp, obj)
+      .then(response => {
+        if (response?.status === 201) {
+          dispatch(setApiKey(response?.data));
+          profileAPI();
+        } else {
+          alert(Enum.something_wrong);
+        }
       })
-      .catch(err => console.log(JSON.stringify(err), 'mian'));
+      .catch(error => {
+        alert(
+          error?.status === 403
+            ? error?.response?.data?.detail
+            : 'Please check your credentials.',
+        );
+      });
+  };
+
+  const profileAPI = () => {
+    getRequest(APIRoutes.Profile)
+      .then(response => {
+        if (response?.status === Enum.success_status) {
+          dispatch(setUserData(response?.data));
+          navigation.reset({
+            index: 0,
+            routes: [{name: NavigationRoutes.BottomNavigation}],
+          });
+        } else {
+          alert(Enum.something_wrong);
+        }
+      })
+      .catch(error => {
+        alert(
+          error?.status === 403
+            ? error?.response?.data?.detail
+            : 'Please check your credentials.',
+        );
+      });
   };
 
   const renderInputView = () => (
     <View style={{marginTop: 20}}>
-      <Text style={styles.email}>Email</Text>
-      <CustomIconInput
-        placeholder={'Enter your email'}
-        placeholderTextColor={'lightgrey'}
-        additionalStyle={styles.inputExtra}
-        value={email}
-        onChangeText={setEmail}
-      />
       <Text style={styles.email}>First Name</Text>
       <CustomIconInput
         placeholder={'Enter your first name'}
         placeholderTextColor={'lightgrey'}
         additionalStyle={styles.inputExtra}
-        value={firstName}
-        onChangeText={setFirstName}
+        value={firstName?.value}
+        error={firstName?.error}
+        errorMsg={validateError(
+          firstName?.value,
+          'First Name',
+          ERROR_MSG.first_name,
+        )}
+        onChangeText={text => setFirstName({value: text, error: false})}
       />
       <Text style={styles.email}>Last Name</Text>
       <CustomIconInput
         placeholder={'Enter your last name'}
         placeholderTextColor={'lightgrey'}
         additionalStyle={styles.inputExtra}
-        value={LastName}
-        onChangeText={setLastName}
+        value={LastName?.value}
+        error={LastName?.error}
+        errorMsg={validateError(
+          LastName?.value,
+          'Last Name',
+          ERROR_MSG.full_name,
+        )}
+        onChangeText={text => setLastName({value: text, error: false})}
       />
-      <Text style={styles.email}>Password</Text>
+      <Text style={styles.email}>Email</Text>
       <CustomIconInput
-        placeholder={'Enter your password'}
+        placeholder={'Enter your email'}
         placeholderTextColor={'lightgrey'}
         additionalStyle={styles.inputExtra}
-        value={password}
-        onChangeText={setPassword}
-      />
-      <Text style={styles.email}>Confirm Password</Text>
-      <CustomIconInput
-        placeholder={'Confirm your password'}
-        placeholderTextColor={'lightgrey'}
-        additionalStyle={styles.inputExtra}
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
+        value={email?.value}
+        error={email?.error}
+        errorMsg={validateError(email?.value, 'Email', ERROR_MSG.valid_email)}
+        onChangeText={text => setEmail({value: text, error: false})}
       />
       <Text style={styles.email}>Username</Text>
       <CustomIconInput
         placeholder={'Enter username'}
         placeholderTextColor={'lightgrey'}
         additionalStyle={styles.inputExtra}
-        value={userName}
-        onChangeText={setUserName}
+        value={userName?.value}
+        error={userName?.error}
+        errorMsg={validateError(
+          userName?.value,
+          'Username',
+          ERROR_MSG.email_or_username,
+        )}
+        onChangeText={text => setUserName({value: text, error: false})}
       />
       <Text style={styles.email}>Family Name</Text>
       <CustomIconInput
         placeholder={'Enter family name'}
         placeholderTextColor={'lightgrey'}
         additionalStyle={styles.inputExtra}
-        value={familyName}
-        onChangeText={setFamilyName}
+        value={familyName?.value}
+        error={familyName?.error}
+        errorMsg={validateError(
+          familyName?.value,
+          'Family Name',
+          ERROR_MSG.first_name,
+        )}
+        onChangeText={text => setFamilyName({value: text, error: false})}
       />
-      <Text style={styles.email}>Invitation Code</Text>
+      <Text style={styles.email}>Password</Text>
+      <CustomIconInput
+        placeholder={'Enter your password'}
+        placeholderTextColor={'lightgrey'}
+        additionalStyle={styles.inputExtra}
+        value={password?.value}
+        error={password?.error}
+        errorMsg={validateError(
+          password?.value,
+          'Password',
+          ERROR_MSG.password,
+        )}
+        onChangeText={text => setPassword({value: text, error: false})}
+      />
+      <Text style={styles.email}>Confirm Password</Text>
+      <CustomIconInput
+        placeholder={'Confirm your password'}
+        placeholderTextColor={'lightgrey'}
+        additionalStyle={styles.inputExtra}
+        value={confirmPassword?.value}
+        error={confirmPassword?.error}
+        errorMsg={validateError(
+          confirmPassword?.value,
+          'Confirm Password',
+          ERROR_MSG.password_must_same,
+        )}
+        onChangeText={text => setConfirmPassword({value: text, error: false})}
+      />
+
+      <Text style={styles.email}>Invitation Code (Optional)</Text>
       <CustomIconInput
         placeholder={'Enter invitation code'}
         placeholderTextColor={'lightgrey'}
@@ -129,16 +242,16 @@ const SignUp = ({navigation}) => {
         </TouchableOpacity>
         <Text style={styles.title}>Create Your Account</Text>
       </View>
-      <ScrollView style={styles.screen} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.screen}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps={'handled'}>
         {renderInputView()}
         <CustomButton
           title={'Continue'}
           extraStyle={styles.btnExtra}
           textStyle={styles.textExtraStyle}
-          onPress={() => {
-            //navigation.navigate(NavigationRoutes.BottomNavigation);
-            SignUpApi();
-          }}
+          onPress={checkValidation}
         />
       </ScrollView>
     </View>

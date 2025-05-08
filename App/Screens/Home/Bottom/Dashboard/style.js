@@ -108,5 +108,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.grayScale,
   },
+  linear: {
+    width: '100%',
+    // height: '25%',
+    borderRadius: 15,
+    marginTop: 15,
+    padding: 17,
+  },
 });
 export default styles;

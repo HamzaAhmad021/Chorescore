@@ -7,8 +7,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.OffWhiteSmoke,
   },
   screen: {
-    flex: 1,
-    marginHorizontal: 20,
+    paddingHorizontal: 20,
+  },
+  contentView:{
+    flexGrow:1
   },
   title: {
     fontSize: 35,
@@ -21,14 +23,14 @@ const styles = StyleSheet.create({
     color: COLORS.grayScale,
     marginTop: 10,
   },
-  inputExtra: {
+  /*inputExtra: {
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 8,
     marginTop: 5
-  },
+  },*/
   email:{
     fontSize: 17,
     fontWeight: '500',

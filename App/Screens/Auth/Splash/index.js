@@ -5,14 +5,20 @@ import LinearGradient from 'react-native-linear-gradient';
 import ImagePath from '../../../Assets/Images/ImagePath';
 import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../Assets/Themes';
+import {useSelector} from 'react-redux';
 
 const Splash = ({navigation}) => {
+  const apiKey = useSelector(state => state?.userData?.apiKey);
   useEffect(() => {
     setTimeout(() => {
-      navigation.reset({
-        index: 0,
-        routes: [{name: NavigationRoutes.Login}],
-      });
+      if (apiKey !== null) {
+        navigation.reset({
+          index: 0,
+          routes: [{name: NavigationRoutes.BottomNavigation}],
+        });
+      } else {
+        navigation.navigate(NavigationRoutes.Login);
+      }
     }, 3000);
   }, []);
 

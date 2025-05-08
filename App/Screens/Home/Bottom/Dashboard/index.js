@@ -19,8 +19,11 @@ import PlusPic from '../../../../Assets/Svg/PlusPic.svg';
 import GoloPic from '../../../../Assets/Svg/Golo.svg';
 import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../../Assets/Themes';
+import {useSelector} from 'react-redux';
 
 const Dashboard = ({navigation}) => {
+  const user = useSelector(state => state.userData.user);
+  //console.log(user, 'keuihuiehfu');
   const handleAddPress = () => {
     navigation.navigate(NavigationRoutes.Chore);
   };
@@ -47,7 +50,9 @@ const Dashboard = ({navigation}) => {
         onPress={() => navigation.navigate(NavigationRoutes.Setting)}>
         <MenuBar />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.profileBack}>
+      <TouchableOpacity
+        style={styles.profileBack}
+        onPress={() => navigation.navigate(NavigationRoutes.Profile)}>
         <ProfilePic />
       </TouchableOpacity>
     </View>
@@ -57,14 +62,10 @@ const Dashboard = ({navigation}) => {
     <LinearGradient
       end={{x: 1, y: 0}}
       colors={[COLORS.OffWhite, COLORS.LightSkyBlue]}
-      style={{
-        width: '100%',
-        // height: '25%',
-        borderRadius: 15,
-        marginTop: 15,
-        padding: 17,
-      }}>
-      <Text style={styles.name}>Hello, Alishy</Text>
+      style={styles.linear}>
+      <Text style={styles.name}>
+        Hello, {user?.first_name} {user?.last_name}
+      </Text>
       <Text style={styles.morningText}>Good Morning</Text>
       <View style={styles.innerContent}>
         <Text style={styles.name}>Your current score</Text>

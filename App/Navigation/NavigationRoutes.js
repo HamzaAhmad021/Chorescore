@@ -1,3 +1,4 @@
+import Profile from "../Screens/Home/Profile";
 
 export const NavigationRoutes={
     Splash: 'Splash',
@@ -11,4 +12,5 @@ export const NavigationRoutes={
     Login: 'Login',
     SignUp: 'SignUp',
     ForgotPassword: 'ForgotPassword',
+    Profile: 'Profile',
 }

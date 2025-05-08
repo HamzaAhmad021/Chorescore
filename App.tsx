@@ -1,13 +1,17 @@
 import 'react-native-gesture-handler'
 import React from 'react';
 import StackNavigation from './App/Navigation/StackNavigation';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Provider } from 'react-redux';
+import { persistor, store } from './App/Redux/store'
+import { PersistGate } from 'redux-persist/integration/react';
 
 const App = () => {
   return (
-    <GestureHandlerRootView style={{flex:1}}>
+    <PersistGate persistor={persistor}>
+    <Provider store={store}>
       <StackNavigation />
-    </GestureHandlerRootView>
+    </Provider>
+    </PersistGate>
   )
 };
 export default App;

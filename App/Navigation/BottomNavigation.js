@@ -114,6 +114,7 @@ const style = StyleSheet.create({
     height: 75,
     backgroundColor: '#F8F8F8',
     paddingHorizontal: 10,
+    //borderRadius: 40
   },
   plusButtonContainer: {
     justifyContent: 'center',

@@ -1,6 +1,9 @@
 import React, {useState} from 'react';
-import {View, TextInput, TouchableOpacity, Modal, Platform} from 'react-native';
+import {View, TextInput, TouchableOpacity, Text, Platform} from 'react-native';
 import styles from './style';
+import OpenEyeIcon from 'react-native-vector-icons/Feather';
+import CloseEyeIcon from 'react-native-vector-icons/Feather';
+import {COLORS} from '../../Assets/Themes';
 
 const CustomIconInput = ({
   value,
@@ -11,12 +14,24 @@ const CustomIconInput = ({
   additionalStyle,
   cursorColor,
   maxLength,
+  secureTextEntry,
+  isPasswordInput,
   editable = true,
+  error = false,
+  errorMsg = '',
 }) => {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(!secureTextEntry);
+
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible(!isPasswordVisible);
+  };
   return (
     <>
-      <TouchableOpacity
-        style={styles.inputView}>
+      <View
+        style={[
+          styles.inputView,
+          {borderColor: error ? 'red' : 'transparent'},
+        ]}>
         <TextInput
           style={[styles.input, additionalStyle]}
           value={value}
@@ -26,9 +41,32 @@ const CustomIconInput = ({
           placeholderTextColor={placeholderTextColor}
           cursorColor={cursorColor}
           maxLength={maxLength}
-          editable={editable} 
+          editable={editable}
+          secureTextEntry={!isPasswordVisible}
         />
-      </TouchableOpacity>
+        {isPasswordInput && (
+          <TouchableOpacity
+            onPress={togglePasswordVisibility}
+            style={styles.eyeIconContainer}>
+            {isPasswordVisible ? (
+              <CloseEyeIcon
+                name="eye-off"
+                size={23}
+                color={COLORS.grey}
+                style={{marginRight: 15}}
+              />
+            ) : (
+              <OpenEyeIcon
+                name="eye"
+                size={23}
+                color={COLORS.grey}
+                style={{marginRight: 15}}
+              />
+            )}
+          </TouchableOpacity>
+        )}
+      </View>
+      {error && <Text style={styles.Text}>{errorMsg}</Text>}
     </>
   );
 };
