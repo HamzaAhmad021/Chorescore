@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {View, Text, FlatList, TouchableOpacity} from 'react-native';
 import styles from './style';
 import ProfileIcon from 'react-native-vector-icons/AntDesign';
@@ -6,7 +6,13 @@ import RightIcon from 'react-native-vector-icons/AntDesign';
 import PrivacyIcon from 'react-native-vector-icons/AntDesign';
 import DocumentIcon from 'react-native-vector-icons/Ionicons';
 import LogIcon from 'react-native-vector-icons/Feather';
-import { COLORS } from '../../../../Assets/Themes';
+import {COLORS} from '../../../../Assets/Themes';
+import {getRequest, postRequest} from '../../../../Api/NetworkCalls';
+import {APIRoutes} from '../../../../Api/ApiRoutes';
+import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
+import {useDispatch} from 'react-redux';
+import {resetUserData} from '../../../../Redux/slicers/userDataSlice';
+import {Enum} from '../../../../Constants/Enum';
 
 const settingsData = [
   {
@@ -33,7 +39,9 @@ const settingsData = [
   },
 ];
 
-const Setting = () => {
+const Setting = ({navigation}) => {
+  const dispatch = useDispatch();
+
   const renderItem = ({item}) => (
     <TouchableOpacity
       style={{
@@ -41,6 +49,16 @@ const Setting = () => {
         justifyContent: 'space-between',
         alignItems: 'center',
         marginTop: 25,
+      }}
+      onPress={() => {
+        if (item.label === 'Log Out') {
+          postRequest(APIRoutes.Logout);
+          dispatch(resetUserData());
+          navigation.reset({
+            index: 0,
+            routes: [{name: NavigationRoutes.Login}],
+          });
+        }
       }}>
       <View style={{flexDirection: 'row', alignItems: 'center'}}>
         {item.icon}

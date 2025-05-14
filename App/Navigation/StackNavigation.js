@@ -11,6 +11,7 @@ import Login from '../Screens/Auth/Login';
 import SignUp from '../Screens/Auth/SignUp';
 import ForgotPassword from '../Screens/Auth/ForgotPassword';
 import Profile from '../Screens/Home/Profile';
+import InviteFamily from '../Screens/Home/InviteFamily';
 
 const Stack = createStackNavigator();
 
@@ -56,6 +57,11 @@ const StackNavigation = () => {
         <Stack.Screen
           name={NavigationRoutes.Profile}
           component={Profile}
+          options={{headerShown: false}}
+        />
+        <Stack.Screen
+          name={NavigationRoutes.InviteFamily}
+          component={InviteFamily}
           options={{headerShown: false}}
         />
       </Stack.Navigator>

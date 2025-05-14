@@ -12,14 +12,6 @@ import {useSelector} from 'react-redux';
 const Chore = ({navigation}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [categoryData, setCategoryData] = useState([]);
-  const categories = [
-    {id: 1, title: 'Kitchen', image: ImagePath.Kitchen},
-    {id: 2, title: 'Bathroom', image: ImagePath.Bathroom},
-    {id: 3, title: 'Laundry', image: ImagePath.Machine},
-    {id: 4, title: 'Living Room', image: ImagePath.Bedroom},
-    {id: 5, title: 'Pets', image: ImagePath.Pet},
-    {id: 6, title: 'Garden', image: ImagePath.Flower},
-  ];
 
   useEffect(() => {
     categoryAPI();
@@ -28,7 +20,6 @@ const Chore = ({navigation}) => {
   const categoryAPI = async () => {
     await getRequest(APIRoutes.Category)
       .then(response => {
-        //console.log(response, 'djiuiuhui')
         if (response?.status === Enum.success_status) {
           setCategoryData(response?.data ?? []);
         } else {
@@ -36,7 +27,6 @@ const Chore = ({navigation}) => {
         }
       })
       .catch(error => {
-        //console.log(error, 'errrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr')
         alert(
           error?.status === 403
             ? error?.response?.data?.detail
@@ -46,6 +36,7 @@ const Chore = ({navigation}) => {
   };
 
   const renderItem = ({item}) => {
+    console.log('item,', item);
     const isSelected = selectedCategory === item.id;
     return (
       <TouchableOpacity
@@ -57,8 +48,8 @@ const Chore = ({navigation}) => {
           },
         ]}
         onPress={() => {
-          setSelectedCategory(item.id);
-          navigation.navigate(NavigationRoutes.Category);
+          // setSelectedCategory(item.id);
+          navigation.navigate(NavigationRoutes.Category, {chores: item?.pointItems});
         }}>
         <Image source={{uri: item.image}} style={{width: 55, height: 55}} />
         <Text style={styles.text}>{item?.name ?? ''}</Text>
@@ -73,7 +64,7 @@ const Chore = ({navigation}) => {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <LeftIcon name="left" size={25} />
           </TouchableOpacity>
-          <Text style={styles.headerName}>{'  '}Score a Chore</Text>
+          <Text style={styles.headerName}>{'  '}Categories</Text>
         </View>
 
         <Text style={styles.header}>Choose a category</Text>

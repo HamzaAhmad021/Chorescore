@@ -3,6 +3,7 @@ import {createSlice} from '@reduxjs/toolkit';
 const initialState = {
   user: null,
   apiKey: null,
+  family: null,
 };
 const userDataSlice = createSlice({
   name: 'userData',
@@ -11,6 +12,9 @@ const userDataSlice = createSlice({
     setUserData: (state, action) => {
       state.user = action.payload;
     },
+    setFamilyList: (state, action) => {
+      state.family = action.payload;
+    },
     setApiKey: (state, action) => {
       state.apiKey = action.payload;
     },
@@ -18,6 +22,7 @@ const userDataSlice = createSlice({
   },
 });
 
-export const {setUserData, setApiKey, resetUserData} = userDataSlice.actions;
+export const {setUserData, setFamilyList, setApiKey, resetUserData} =
+  userDataSlice.actions;
 
 export default userDataSlice.reducer;

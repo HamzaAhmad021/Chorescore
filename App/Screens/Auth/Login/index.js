@@ -14,7 +14,7 @@ import {COLORS} from '../../../Assets/Themes';
 import {getRequest, postRequest} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
 import {useDispatch} from 'react-redux';
-import {setApiKey, setUserData} from '../../../Redux/slicers/userDataSlice';
+import {setApiKey, setFamilyList, setUserData} from '../../../Redux/slicers/userDataSlice';
 import {isValidEmail, isValidPassword, validateError} from '../../../Utils';
 import {Enum, ERROR_MSG} from '../../../Constants/Enum';
 
@@ -67,6 +67,25 @@ const Login = ({navigation}) => {
       .then(response => {
         if (response?.status === Enum.success_status) {
           dispatch(setUserData(response?.data));
+          familyAPI();
+        } else {
+          alert(Enum.something_wrong);
+        }
+      })
+      .catch(error => {
+        alert(
+          error?.status === 403
+            ? error?.response?.data?.detail
+            : 'Please check your credentials.',
+        );
+      });
+  };
+
+  const familyAPI = async () => {
+    await getRequest(APIRoutes.familyEP)
+      .then(response => {
+        if (response?.status === Enum.success_status) {
+          dispatch(setFamilyList(response?.data));
           navigation.reset({
             index: 0,
             routes: [{name: NavigationRoutes.BottomNavigation}],

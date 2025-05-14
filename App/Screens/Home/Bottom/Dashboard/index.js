@@ -23,19 +23,32 @@ import {useSelector} from 'react-redux';
 
 const Dashboard = ({navigation}) => {
   const user = useSelector(state => state.userData.user);
-  //console.log(user, 'keuihuiehfu');
+  const family = useSelector(state => state.userData.family);
+  console.log('family->', JSON.stringify(family));
   const handleAddPress = () => {
     navigation.navigate(NavigationRoutes.Chore);
   };
 
+  const memberData =
+    family?.[0]?.members?.map((member, index) => ({
+      id: member.id,
+      name: `${member.first_name} ${member.last_name}`,
+      icon:
+        index % 2 === 0 ? (
+          <BoyPic width={55} height={55} />
+        ) : (
+          <GirlPic width={55} height={55} />
+        ),
+    })) || [];
+
   const familyMembers = [
-    {id: '0', name: 'Add New', icon: <PlusPic />, isAddNew: true},
-    {id: '1', name: 'You', icon: <BoyPic width={55} height={55} />},
-    {id: '2', name: 'Rosey', icon: <GirlPic width={55} height={55} />},
-    {id: '3', name: 'Sahil', icon: <BoyPic width={55} height={55} />},
-    {id: '4', name: 'Golo', icon: <GoloPic width={55} height={55} />},
-    {id: '5', name: 'Sahil', icon: <BoyPic width={55} height={55} />},
-    {id: '6', name: 'Golo', icon: <GoloPic width={55} height={55} />},
+    {
+      id: '0',
+      name: 'Add New',
+      icon: <PlusPic width={55} height={55} />,
+      isAddNew: true,
+    },
+    ...memberData,
   ];
 
   const leaderboardData = [
@@ -114,7 +127,7 @@ const Dashboard = ({navigation}) => {
         {renderBox()}
         {renderLeaderBoard()}
         <FlatList
-          data={leaderboardData}
+          data={memberData}
           keyExtractor={item => item.id}
           renderItem={({item}) => (
             <TouchableOpacity style={styles.boyView}>

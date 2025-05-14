@@ -13,4 +13,5 @@ export const NavigationRoutes={
     SignUp: 'SignUp',
     ForgotPassword: 'ForgotPassword',
     Profile: 'Profile',
+    InviteFamily: 'InviteFamily',
 }

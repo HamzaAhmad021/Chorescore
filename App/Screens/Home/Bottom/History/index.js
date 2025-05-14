@@ -2,7 +2,7 @@ import React from 'react';
 import {View, Text, FlatList, ScrollView} from 'react-native';
 import styles from './style';
 import {LineChart} from 'react-native-gifted-charts';
-import { COLORS } from '../../../../Assets/Themes';
+import {COLORS} from '../../../../Assets/Themes';
 
 const History = () => {
   const Legend = ({color, label}) => (
@@ -59,10 +59,10 @@ const History = () => {
     {value: 0, label: 'Sun'},
     {value: 10, label: 'Mon'},
     {value: 100, label: 'Tue'},
-    {value: 40, label: 'Wed', showVerticalLine: true, dataPointText: '+60 pts'},
+    {value: 40, label: 'Wed'},
     {value: 60, label: 'Thu'},
     {value: 90, label: 'Fri'},
-    {value: 150, label: 'Sat'},
+    {value: 250, label: 'Sat'},
   ];
 
   const renderItem = ({item}) => {
@@ -101,26 +101,69 @@ const History = () => {
         data={data}
         curved
         thickness={4}
-        color= {COLORS.ParrotGreen}
+        color={COLORS.ParrotGreen}
         startFillColor="transparent"
         endFillColor="transparent"
         isAnimated
         dataPointsColor={COLORS.ParrotGreen}
-        dataPointsTextFontSize={60}
-        verticalLinesColor={COLORS.grayScale}
-        verticalLinesThickness={1}
-        xAxisThickness={1}
+        dataPointsTextFontSize={80}
         xAxisColor={'lightgrey'}
         xAxisLabelTextStyle={{color: '#5a5a5a', fontSize: 12}}
         yAxisColor="transparent"
         yAxisTextStyle={{color: '#5a5a5a', fontSize: 12}}
-        yAxisLabelTexts={['0', '75', '150']}
         yAxisLabelWidth={30}
-        maxValue={150}
         noOfSections={2}
+        width={300}
         rulesType="solid"
         rulesColor={COLORS.lightgrey}
         rulesThickness={1}
+        pointerConfig={{
+          pointerStripHeight: 160,
+          pointerStripColor: COLORS.grayScale,
+          pointerStripWidth: 2,
+          pointerColor: COLORS.grayScale,
+          radius: 6,
+          pointerLabelWidth: 90,
+          pointerLabelHeight: 90,
+          autoAdjustPointerLabelPosition: false,
+          pointerLabelComponent: items => {
+            return (
+              <View
+                style={{
+                  height: 90,
+                  width: 100,
+                  justifyContent: 'center',
+                }}>
+                <Text
+                  style={{
+                    color: 'white',
+                    fontSize: 14,
+                    marginBottom: 6,
+                    textAlign: 'center',
+                  }}>
+                  {items[0].date}
+                </Text>
+
+                <View
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 6,
+                    borderRadius: 16,
+                    backgroundColor: COLORS.grayScale,
+                  }}>
+                  <Text
+                    style={{
+                      fontWeight: 'bold',
+                      textAlign: 'center',
+                      color: COLORS.white,
+                    }}>
+                    {'+' + items[0].value + 'pts'}
+                  </Text>
+                </View>
+              </View>
+            );
+          },
+        }}
       />
       <View
         style={{

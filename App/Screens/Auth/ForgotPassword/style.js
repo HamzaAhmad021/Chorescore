@@ -1,10 +1,11 @@
-import {StyleSheet} from 'react-native';
-import { COLORS } from '../../../Assets/Themes';
+import {Platform, StyleSheet} from 'react-native';
+import {COLORS} from '../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.OffWhiteSmoke,
+    paddingTop: Platform.OS === 'ios' ? 40 : 0,
   },
   screen: {
     flex: 1,
@@ -14,7 +15,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: COLORS.grayScale,
-    marginLeft: 5
+    marginLeft: 5,
   },
   text: {
     fontSize: 16,
@@ -29,45 +30,45 @@ const styles = StyleSheet.create({
     elevation: 8,
     marginTop: 5
   },*/
-  email:{
+  email: {
     fontSize: 17,
     fontWeight: '500',
     color: COLORS.grayScale,
-    marginTop: 10
+    marginTop: 10,
   },
-  forgotText:{
+  forgotText: {
     fontSize: 14,
     fontWeight: '500',
     color: COLORS.ParrotGreen,
     textDecorationLine: 'underline',
-    textAlign:'right',
-    marginTop: 5
+    textAlign: 'right',
+    marginTop: 5,
   },
   btnExtra: {
     backgroundColor: COLORS.ParrotGreen,
     marginTop: 10,
     marginHorizontal: 20,
-    marginBottom: 10
+    marginBottom: 10,
   },
   textExtraStyle: {
     color: COLORS.grayScale,
     fontSize: 16,
     fontWeight: '600',
   },
-  accountText:{
+  accountText: {
     color: COLORS.grayScale,
     fontSize: 14,
     fontWeight: '600',
   },
-  signUpText:{
+  signUpText: {
     color: COLORS.ParrotGreen,
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 5
+    marginLeft: 5,
   },
-  header:{
+  header: {
     flexDirection: 'row',
-    alignItems: 'center'
-  }
+    alignItems: 'center',
+  },
 });
 export default styles;

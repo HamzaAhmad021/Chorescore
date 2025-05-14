@@ -1,10 +1,11 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {COLORS} from '../../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   Container: {
     backgroundColor: COLORS.OffWhiteSmoke,
     flex: 1,
+    paddingTop: Platform.OS === 'ios' ? 40 : 0,
   },
   header: {
     marginTop: 5,

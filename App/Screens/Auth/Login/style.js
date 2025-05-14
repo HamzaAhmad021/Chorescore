@@ -1,16 +1,17 @@
-import {StyleSheet} from 'react-native';
-import { COLORS } from '../../../Assets/Themes';
+import {Platform, StyleSheet} from 'react-native';
+import {COLORS} from '../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.OffWhiteSmoke,
+    paddingTop: Platform.OS === 'ios' ? 40 : 0,
   },
   screen: {
     paddingHorizontal: 20,
   },
-  contentView:{
-    flexGrow:1
+  contentView: {
+    flexGrow: 1,
   },
   title: {
     fontSize: 35,
@@ -31,19 +32,19 @@ const styles = StyleSheet.create({
     elevation: 8,
     marginTop: 5
   },*/
-  email:{
+  email: {
     fontSize: 17,
     fontWeight: '500',
     color: COLORS.grayScale,
-    marginTop: 10
+    marginTop: 10,
   },
-  forgotText:{
+  forgotText: {
     fontSize: 14,
     fontWeight: '500',
     color: COLORS.ParrotGreen,
     textDecorationLine: 'underline',
-    textAlign:'right',
-    marginVertical: 10
+    textAlign: 'right',
+    marginVertical: 10,
   },
   btnExtra: {
     backgroundColor: COLORS.ParrotGreen,
@@ -53,16 +54,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  accountText:{
+  accountText: {
     color: COLORS.grayScale,
     fontSize: 14,
     fontWeight: '600',
   },
-  signUpText:{
+  signUpText: {
     color: COLORS.ParrotGreen,
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 5
-  }
+    marginLeft: 5,
+  },
 });
 export default styles;

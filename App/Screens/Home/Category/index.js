@@ -1,21 +1,22 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, Image, FlatList} from 'react-native';
 import styles from './style';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import CustomButton from '../../../Components/CustomButton';
+import {useSelector} from 'react-redux';
+import {postRequest, putRequest} from '../../../Api/NetworkCalls';
+import {APIRoutes} from '../../../Api/ApiRoutes';
+import {Enum} from '../../../Constants/Enum';
+import { NavigationRoutes } from '../../../Navigation/NavigationRoutes';
 
-const Category = ({navigation}) => {
+const Category = ({navigation, route}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
-
-  const categories = [
-    {id: 1, title: 'Wash Dishes', numbers: '+10', points: 'pts'},
-    {id: 2, title: 'Empty Dishwasher', numbers: '+6', points: 'pts'},
-    {id: 3, title: 'Clean Counters', numbers: '+5', points: 'pts'},
-    {id: 4, title: 'Take Out Trash', numbers: '+3', points: 'pts'},
-  ];
-
+  const choresList = route.params?.chores;
+  const user = useSelector(state => state.userData.user);
+  const family = useSelector(state => state.userData.family);
   const renderItem = ({item}) => {
-    const isSelected = selectedCategory === item.id;
+    const isSelected = selectedCategory === item;
     return (
       <TouchableOpacity
         style={[
@@ -25,14 +26,17 @@ const Category = ({navigation}) => {
             backgroundColor: isSelected ? '#F1FFE5' : '#FFFFFF',
           },
         ]}
-        onPress={() => setSelectedCategory(item.id)}>
+        onPress={() => setSelectedCategory(item)}>
         <View
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}>
-          <Text style={styles.text}>{item.title}</Text>
+          <View style={{width: '75%'}}>
+            <Text style={styles.text}>{item.name}</Text>
+            <Text style={styles.descrip}>{item.description}</Text>
+          </View>
           <View
             style={[
               styles.smallBox,
@@ -40,12 +44,57 @@ const Category = ({navigation}) => {
                 backgroundColor: isSelected ? '#8BCB34' : '#EAF8F4',
               },
             ]}>
-            <Text style={styles.numbers}>{item.numbers}</Text>
-            <Text style={styles.points}> {item.points}</Text>
+            <Text style={{color: 'black'}}>+</Text>
+            <Text style={styles.points}>{item.points}</Text>
+            <Text style={styles.pts}> pts</Text>
           </View>
         </View>
       </TouchableOpacity>
     );
+  };
+  console.log(user);
+  const handlePointsUpdate = async () => {
+    if (!selectedCategory) {
+      return;
+    }
+    try {
+      const body = {
+        chore: selectedCategory?.id || '',
+        family: {
+          name: family.length > 0 ? family[0].name : '',
+          id: family.length > 0 ? family[0].id : '',
+        },
+        player: {
+          first_name: user?.first_name,
+          last_name: user?.last_name,
+        },
+        earned_points: selectedCategory?.points,
+        earned_at: new Date().toISOString(),
+      };
+      await postRequest(APIRoutes.createPoints, body)
+        .then(response => {
+          console.log(JSON.stringify(response));
+          if (response?.status === Enum.success_status) {
+            navigation.reset({
+              index: 0,
+              routes: [{name: NavigationRoutes.BottomNavigation}],
+            });
+          } else {
+            alert(Enum.something_wrong);
+          }
+        })
+        .catch(error => {
+          console.log(JSON.stringify('Error->', error));
+
+          alert(
+            error?.status === 403
+              ? error?.response?.data?.detail
+              : 'Please check your credentials.',
+          );
+        });
+    } catch (error) {
+      console.log('try error->', error);
+    }
   };
 
   return (
@@ -61,7 +110,7 @@ const Category = ({navigation}) => {
         <Text style={styles.header}>Choose a Chore</Text>
 
         <FlatList
-          data={categories}
+          data={choresList}
           renderItem={renderItem}
           contentContainerStyle={{paddingBottom: 20}}
         />
@@ -70,6 +119,7 @@ const Category = ({navigation}) => {
         title={'+ Add Score'}
         extraStyle={styles.btnExtraStyle}
         textStyle={styles.btnTextStyle}
+        onPress={handlePointsUpdate}
       />
     </View>
   );

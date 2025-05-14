@@ -12,6 +12,8 @@ const CustomIconInput = ({
   keyboardType,
   placeholderTextColor,
   additionalStyle,
+  autoCaptial = false,
+  containerStyles,
   cursorColor,
   maxLength,
   secureTextEntry,
@@ -30,6 +32,7 @@ const CustomIconInput = ({
       <View
         style={[
           styles.inputView,
+          containerStyles,
           {borderColor: error ? 'red' : 'transparent'},
         ]}>
         <TextInput
@@ -41,6 +44,7 @@ const CustomIconInput = ({
           placeholderTextColor={placeholderTextColor}
           cursorColor={cursorColor}
           maxLength={maxLength}
+          autoCapitalize={autoCaptial}
           editable={editable}
           secureTextEntry={!isPasswordVisible}
         />
