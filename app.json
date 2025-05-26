@@ -1,4 +1,5 @@
 {
   "name": "Chorescore",
-  "displayName": "Chorescore"
+  "displayName": "Chorescore",
+  "android_app_id": "com.chorescore"
 }

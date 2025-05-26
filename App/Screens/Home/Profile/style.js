@@ -5,7 +5,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.OffWhiteSmoke,
-    
   },
   inputExtra: {
     shadowColor: 'black',
@@ -15,28 +14,30 @@ const styles = StyleSheet.create({
     elevation: 5,
     marginTop: 5,
   },
-  screen:{
+  screen: {
     flex: 1,
     marginHorizontal: 20,
-    marginTop: 5
+    marginTop: 5,
   },
-  header:{
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 20,
-    marginTop: 10
+    marginTop: 10,
   },
   title: {
     fontSize: 16,
     fontWeight: '500',
     color: COLORS.grayScale,
-    marginLeft: 10
+    marginLeft: 10,
+    textAlign: 'center',
+    width: '75%',
   },
-  email:{
+  email: {
     fontSize: 16,
     fontWeight: '500',
     color: COLORS.grayScale,
-    marginTop: 15
+    marginTop: 15,
   },
 });
 export default styles;

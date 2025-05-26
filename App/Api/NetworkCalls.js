@@ -70,3 +70,19 @@ export const postWithBearer = (
 
   return apiRequest('POST', apiRoute, data, contentType, headers);
 };
+
+// 🔐 PUT API method with Bearer token instead of x-api-key
+export const putWithBearer = (
+  apiRoute = '',
+  data = null,
+  token = '',
+  contentType = 'application/json',
+  customHeaders = {},
+) => {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    ...customHeaders,
+  };
+
+  return apiRequest('PUT', apiRoute, data, contentType, headers);
+};

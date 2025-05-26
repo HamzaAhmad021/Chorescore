@@ -1,5 +1,7 @@
-import React, {useEffect} from 'react';
+/* eslint-disable react-native/no-inline-styles */
+import React from 'react';
 import {View, Text, FlatList, TouchableOpacity} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import styles from './style';
 import ProfileIcon from 'react-native-vector-icons/AntDesign';
 import RightIcon from 'react-native-vector-icons/AntDesign';
@@ -7,12 +9,15 @@ import PrivacyIcon from 'react-native-vector-icons/AntDesign';
 import DocumentIcon from 'react-native-vector-icons/Ionicons';
 import LogIcon from 'react-native-vector-icons/Feather';
 import {COLORS} from '../../../../Assets/Themes';
-import {getRequest, postRequest} from '../../../../Api/NetworkCalls';
+import {postRequest} from '../../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../../Api/ApiRoutes';
 import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
 import {useDispatch} from 'react-redux';
 import {resetUserData} from '../../../../Redux/slicers/userDataSlice';
-import {Enum} from '../../../../Constants/Enum';
+import * as RNIap from 'react-native-iap';
+import {useSelector} from 'react-redux';
+import {Alert} from 'react-native';
+import {setSubscriptionStatus} from '../../../../Redux/slicers/subscriptionSlice';
 
 const settingsData = [
   {
@@ -29,18 +34,51 @@ const settingsData = [
   },
   {
     id: '3',
-    label: 'Privacy Policy',
+    label: 'Change Password',
     icon: <PrivacyIcon name="exclamationcircleo" size={27} color={'#8BCB34'} />,
   },
   {
     id: '4',
+    label: 'Privacy Policy',
+    icon: <PrivacyIcon name="exclamationcircleo" size={27} color={'#8BCB34'} />,
+  },
+  {
+    id: '5',
     label: 'Log Out',
     icon: <LogIcon name="log-out" size={30} color={'red'} />,
   },
 ];
+const itemSkus = ['com.chorescore.adds'];
 
 const Setting = ({navigation}) => {
   const dispatch = useDispatch();
+  const isSubscribed = useSelector(state => state.subscription.isSubscribed);
+
+  const handleSubscribe = async () => {
+    try {
+      const products = await RNIap.getProducts({skus: itemSkus});
+      const selectedProduct = products[0];
+      if (!selectedProduct) {
+        Alert.alert('Error', 'Subscription product not found.');
+        return;
+      }
+
+      const purchase = await RNIap.requestPurchase({
+        sku: selectedProduct?.productId,
+      });
+
+      if (purchase?.productId === itemSkus[0]) {
+        dispatch(setSubscriptionStatus(true));
+        Alert.alert(
+          'Success',
+          'Subscription activated! Enjoy ad-free experience.',
+        );
+      }
+    } catch (error) {
+      console.log('Subscription error:', error);
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+    }
+  };
 
   const renderItem = ({item}) => (
     <TouchableOpacity
@@ -58,6 +96,10 @@ const Setting = ({navigation}) => {
             index: 0,
             routes: [{name: NavigationRoutes.Login}],
           });
+        } else if (item.label === 'Change Password') {
+          navigation.navigate(NavigationRoutes.ChangePassword);
+        } else if (item.label === 'Profile') {
+          navigation.navigate(NavigationRoutes.Profile);
         }
       }}>
       <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -72,8 +114,43 @@ const Setting = ({navigation}) => {
     <View style={styles.container}>
       <FlatList
         ListHeaderComponent={
-          <View style={styles.Header}>
-            <Text style={styles.headerName}>Settings</Text>
+          <View>
+            <View style={styles.Header}>
+              <Text style={styles.headerName}>Settings</Text>
+            </View>
+            {!isSubscribed && (
+              <TouchableOpacity onPress={handleSubscribe} activeOpacity={0.9}>
+                <LinearGradient
+                  colors={['#8BCB34', '#4CAF50']}
+                  start={{x: 0, y: 0}}
+                  end={{x: 1, y: 1}}
+                  style={{
+                    margin: 20,
+                    borderRadius: 12,
+                    padding: 20,
+                    elevation: 4,
+                    shadowColor: '#000',
+                    shadowOffset: {width: 0, height: 2},
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                  }}>
+                  <Text
+                    style={{
+                      color: '#fff',
+                      fontSize: 18,
+                      fontWeight: 'bold',
+                      marginBottom: 5,
+                    }}>
+                    Enjoy an Ad-Free Experience
+                  </Text>
+                  <Text style={{color: '#fff', fontSize: 14}}>
+                    Tap here to subscribe and remove all ads
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            )}
+
+            {/* Settings Header */}
           </View>
         }
         data={settingsData}

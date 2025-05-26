@@ -17,7 +17,10 @@ const Splash = ({navigation}) => {
           routes: [{name: NavigationRoutes.BottomNavigation}],
         });
       } else {
-        navigation.navigate(NavigationRoutes.Login);
+        navigation.reset({
+        index: 0,
+        routes: [{name: NavigationRoutes.Login}],
+      });
       }
     }, 3000);
   }, []);

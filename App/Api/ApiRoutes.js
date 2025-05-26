@@ -8,4 +8,7 @@ export const APIRoutes = {
   Logout: 'rest-auth/logout/',
   createPoints: 'point-history/',
   familyInvite: 'invitations/',
+  pointScoreboard: 'point-history/scoreboard/',
+  changePassword: 'rest-auth/password/change/',
+  updateProfile: '/rest-auth/user/',
 };

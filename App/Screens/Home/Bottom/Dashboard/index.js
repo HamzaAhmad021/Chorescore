@@ -1,4 +1,5 @@
-import React from 'react';
+/* eslint-disable react-hooks/exhaustive-deps */
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -6,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import MenuBar from '../../../../Assets/Svg/MenuBar.svg';
 import ProfilePic from '../../../../Assets/Svg/ProfilePic.svg';
@@ -20,26 +22,65 @@ import GoloPic from '../../../../Assets/Svg/Golo.svg';
 import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../../Assets/Themes';
 import {useSelector} from 'react-redux';
+import {getRequest} from '../../../../Api/NetworkCalls';
+import {APIRoutes} from '../../../../Api/ApiRoutes';
+import {useFocusEffect} from '@react-navigation/native';
 
 const Dashboard = ({navigation}) => {
   const user = useSelector(state => state.userData.user);
   const family = useSelector(state => state.userData.family);
-  console.log('family->', JSON.stringify(family));
+  const totalPoints = useSelector(state => state.pointsHistory.points);
+  const [points, setPoints] = useState(0);
   const handleAddPress = () => {
     navigation.navigate(NavigationRoutes.Chore);
   };
+  const [isLoadingPoints, setIsLoadingPoints] = useState(true);
+
+  // const fetchPoints = async () => {
+  //   try {
+  //     setIsLoadingPoints(true);
+  //     const response = await getRequest(APIRoutes.pointScoreboard);
+
+  //     const userPoints = response?.data?.totals?.[user?.pk]?.total_points;
+
+  //     if (userPoints !== undefined && userPoints !== null) {
+  //       setPoints(userPoints);
+  //     } else {
+  //       setPoints(0);
+  //     }
+  //   } catch (error) {
+  //     console.error('Failed to fetch points:', error);
+  //     setPoints(0);
+  //   } finally {
+  //     setIsLoadingPoints(false);
+  //   }
+  // };
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     fetchPoints();
+  //   }, []),
+  // );
+
+  useEffect(() => {
+    if (totalPoints !== undefined && totalPoints !== null) {
+      setPoints(totalPoints);
+    }
+  }, [totalPoints]);
 
   const memberData =
-    family?.[0]?.members?.map((member, index) => ({
-      id: member.id,
-      name: `${member.first_name} ${member.last_name}`,
-      icon:
-        index % 2 === 0 ? (
-          <BoyPic width={55} height={55} />
-        ) : (
-          <GirlPic width={55} height={55} />
-        ),
-    })) || [];
+    Array.isArray(family?.[0]?.members) && family[0].members.length > 0
+      ? family[0].members.map((member, index) => ({
+          id: member.id,
+          name: `${member.first_name} ${member.last_name}`,
+          icon:
+            index % 2 === 0 ? (
+              <BoyPic width={55} height={55} />
+            ) : (
+              <GirlPic width={55} height={55} />
+            ),
+        }))
+      : [];
 
   const familyMembers = [
     {
@@ -82,11 +123,16 @@ const Dashboard = ({navigation}) => {
       <Text style={styles.morningText}>Good Morning</Text>
       <View style={styles.innerContent}>
         <Text style={styles.name}>Your current score</Text>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <StarIcon name="star" size={20} color={'#FFC000'} />
-          <Text style={styles.amount}> 450</Text>
-          <Text style={styles.points}> pts</Text>
-        </View>
+        {points ? (
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <StarIcon name="star" size={20} color={'#FFC000'} />
+
+            <Text style={styles.amount}> {points}</Text>
+            <Text style={styles.points}> pts</Text>
+          </View>
+        ) : (
+          <Text style={styles.points}>No Record Found</Text>
+        )}
       </View>
       <CustomButton
         title={'+ Add Score'}
@@ -128,17 +174,17 @@ const Dashboard = ({navigation}) => {
         {renderLeaderBoard()}
         <FlatList
           data={memberData}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item.id?.toString()}
+          ListEmptyComponent={
+            <Text style={{textAlign: 'center', marginTop: 20}}>
+              No records found
+            </Text>
+          }
           renderItem={({item}) => (
             <TouchableOpacity style={styles.boyView}>
               <View style={styles.boy}>
                 {item.icon}
                 <Text style={styles.leaderName}> {item.name}</Text>
-              </View>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <StarIcon name="star" size={20} color={'#FFC000'} />
-                <Text style={styles.amount}> {item.score}</Text>
-                <Text style={styles.points}> pts</Text>
               </View>
             </TouchableOpacity>
           )}
@@ -159,16 +205,21 @@ const Dashboard = ({navigation}) => {
 
         <FlatList
           data={familyMembers}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item.id?.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.addView}
+          ListEmptyComponent={
+            <Text style={{textAlign: 'center', marginTop: 20}}>
+              No records found
+            </Text>
+          }
           renderItem={({item}) => (
             <TouchableOpacity
               style={{alignItems: 'center', marginRight: 15}}
               onPress={() => {
                 if (item.isAddNew) {
-                  console.log('Add New Pressed');
+                  navigation.navigate(NavigationRoutes.InviteFamily);
                 }
               }}>
               {item.icon}

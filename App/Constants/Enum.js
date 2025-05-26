@@ -1,5 +1,6 @@
 export const Enum = {
   success_status: 200,
+  success_create_status: 201,
   something_wrong: 'Something went wrong',
 };
 export const ERROR_MSG = {

@@ -1,10 +1,50 @@
-import React from 'react';
-import {View, Text, FlatList, ScrollView} from 'react-native';
+import React, {useMemo} from 'react';
+import {View, Text, FlatList, ScrollView, Dimensions} from 'react-native';
+import {useSelector} from 'react-redux';
+import moment from 'moment';
 import styles from './style';
 import {LineChart} from 'react-native-gifted-charts';
 import {COLORS} from '../../../../Assets/Themes';
 
+const screenWidth = Dimensions.get('window').width;
+
 const History = () => {
+  const categories = useSelector(state => state.pointsHistory.pointsList || []);
+
+  const transformedCategories = useMemo(
+    () =>
+      categories.map(item => ({
+        id: item.id,
+        title: moment(item.earned_at).format('MMM DD, YYYY'),
+        member: item.player.first_name,
+        chores: item.chore,
+        numbers: item.earned_points.toString(),
+        points: 'pts',
+      })),
+    [categories],
+  );
+
+  const data = useMemo(() => {
+    let last7Days = [];
+    for (let i = 6; i >= 0; i--) {
+      last7Days.push({
+        date: moment().subtract(i, 'days').format('YYYY-MM-DD'),
+        label: moment().subtract(i, 'days').format('ddd'),
+        value: 0,
+      });
+    }
+
+    categories.forEach(item => {
+      const earnedDate = moment(item.earned_at).format('YYYY-MM-DD');
+      const dayEntry = last7Days.find(d => d.date === earnedDate);
+      if (dayEntry) {
+        dayEntry.value += item.earned_points;
+      }
+    });
+
+    return last7Days;
+  }, [categories]);
+
   const Legend = ({color, label}) => (
     <View style={{flexDirection: 'row', alignItems: 'center'}}>
       <View
@@ -20,71 +60,24 @@ const History = () => {
     </View>
   );
 
-  const categories = [
-    {
-      id: 1,
-      title: 'Apr 13, 2025',
-      member: 'Allison',
-      chores: 'Wash Dishes',
-      numbers: '10',
-      points: 'pts',
-    },
-    {
-      id: 2,
-      title: 'Apr 15, 2025',
-      member: 'Mojo',
-      chores: 'Empty Trash',
-      numbers: '6',
-      points: 'pts',
-    },
-    {
-      id: 3,
-      title: 'Apr 17, 2025',
-      member: 'Laila',
-      chores: 'Gardening',
-      numbers: '5',
-      points: 'pts',
-    },
-    {
-      id: 4,
-      title: 'Apr 18, 2025',
-      member: 'Sahil',
-      chores: 'Clean Counter',
-      numbers: '3',
-      points: 'pts',
-    },
-  ];
-
-  const data = [
-    {value: 0, label: 'Sun'},
-    {value: 10, label: 'Mon'},
-    {value: 100, label: 'Tue'},
-    {value: 40, label: 'Wed'},
-    {value: 60, label: 'Thu'},
-    {value: 90, label: 'Fri'},
-    {value: 250, label: 'Sat'},
-  ];
-
-  const renderItem = ({item}) => {
-    return (
-      <View style={styles.BoxContainer}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}>
-          <Text style={styles.text}>{item.title}</Text>
-          <Text style={styles.text}>{item.member}</Text>
-          <Text style={styles.text}>{item.chores}</Text>
-          <View style={styles.smallBox}>
-            <Text style={styles.numbers}>{item.numbers}</Text>
-            <Text style={styles.points}> {item.points}</Text>
-          </View>
+  const renderItem = ({item}) => (
+    <View style={styles.BoxContainer}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+        <Text style={styles.text}>{item.title}</Text>
+        <Text style={styles.text}>{item.member}</Text>
+        <Text style={styles.text}>{item.chores}</Text>
+        <View style={styles.smallBox}>
+          <Text style={styles.numbers}>{item.numbers}</Text>
+          <Text style={styles.points}> {item.points}</Text>
         </View>
       </View>
-    );
-  };
+    </View>
+  );
 
   const renderChart = () => (
     <View
@@ -106,14 +99,14 @@ const History = () => {
         endFillColor="transparent"
         isAnimated
         dataPointsColor={COLORS.ParrotGreen}
-        dataPointsTextFontSize={80}
+        dataPointsTextFontSize={14}
         xAxisColor={'lightgrey'}
         xAxisLabelTextStyle={{color: '#5a5a5a', fontSize: 12}}
         yAxisColor="transparent"
         yAxisTextStyle={{color: '#5a5a5a', fontSize: 12}}
         yAxisLabelWidth={30}
         noOfSections={2}
-        width={300}
+        width={screenWidth - 40} // Dynamic width with some padding
         rulesType="solid"
         rulesColor={COLORS.lightgrey}
         rulesThickness={1}
@@ -123,16 +116,19 @@ const History = () => {
           pointerStripWidth: 2,
           pointerColor: COLORS.grayScale,
           radius: 6,
-          pointerLabelWidth: 90,
+          pointerLabelWidth: 100,
           pointerLabelHeight: 90,
           autoAdjustPointerLabelPosition: false,
           pointerLabelComponent: items => {
+            // items = array with one object {value, label, date}
+            const item = items[0];
             return (
               <View
                 style={{
                   height: 90,
                   width: 100,
                   justifyContent: 'center',
+                  alignItems: 'center',
                 }}>
                 <Text
                   style={{
@@ -141,7 +137,7 @@ const History = () => {
                     marginBottom: 6,
                     textAlign: 'center',
                   }}>
-                  {items[0].date}
+                  {item.label}
                 </Text>
 
                 <View
@@ -157,7 +153,7 @@ const History = () => {
                       textAlign: 'center',
                       color: COLORS.white,
                     }}>
-                    {'+' + items[0].value + 'pts'}
+                    {'+' + item.value + 'pts'}
                   </Text>
                 </View>
               </View>
@@ -199,17 +195,19 @@ const History = () => {
         </View>
         <View style={styles.historyView}>
           <Text style={styles.text}>Date</Text>
-          <Text style={styles.text}>{'          '}Member</Text>
+          <Text style={[styles.text, {marginLeft: 40}]}>Member</Text>
           <Text style={styles.text}>Chores</Text>
           <Text style={styles.text}>Score</Text>
         </View>
         <FlatList
-          data={categories}
+          data={transformedCategories.reverse()}
           renderItem={renderItem}
+          keyExtractor={item => item.id}
           contentContainerStyle={{paddingBottom: 20}}
         />
       </ScrollView>
     </View>
   );
 };
+
 export default History;

@@ -1,7 +1,9 @@
+/* eslint-disable react/no-unstable-nested-components */
+/* eslint-disable react-native/no-inline-styles */
 import 'react-native-gesture-handler';
-import React from 'react';
+import React, {useRef, useState} from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {View, Text, StyleSheet, TouchableOpacity, Platform} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import {NavigationRoutes} from './NavigationRoutes';
 import Dashboard from '../Screens/Home/Bottom/Dashboard';
 import History from '../Screens/Home/Bottom/History';
@@ -13,15 +15,70 @@ import DashPic from '../Assets/Svg/DashPic.svg';
 import SettingPic from '../Assets/Svg/SettingPic.svg';
 import PlusIcon from '../Assets/Svg/PlusIcon.svg';
 
+import admob, {
+  InterstitialAd,
+  AdEventType,
+} from 'react-native-google-mobile-ads';
+import {useSelector} from 'react-redux';
+import LoaderOverlay from '../Components/LoaderOverlay';
+
 const Bottom = createBottomTabNavigator();
+const adUnitId = 'ca-app-pub-5298200323843300/1472465353';
 
 const BottomNavigation = ({navigation}) => {
+  const interstitialRef = useRef(InterstitialAd.createForAdRequest(adUnitId));
+  const isSubscribed = useSelector(state => state.subscription.isSubscribed);
+  const [loadingAd, setLoadingAd] = useState(false); // ✅ Loading state
+
+  const handlePlusPress = () => {
+    if (isSubscribed) {
+      navigation.navigate(NavigationRoutes.Chore);
+      return;
+    }
+
+    const interstitial = interstitialRef.current;
+    setLoadingAd(true); // ✅ Show loading overlay
+
+    const loadedListener = interstitial.addAdEventListener(
+      AdEventType.LOADED,
+      () => {
+        interstitial.show();
+        setLoadingAd(false); // ✅ Hide when ad is ready
+      },
+    );
+
+    const closedListener = interstitial.addAdEventListener(
+      AdEventType.CLOSED,
+      () => {
+        cleanupListeners();
+        setLoadingAd(false);
+        navigation.navigate(NavigationRoutes.Chore);
+      },
+    );
+
+    const errorListener = interstitial.addAdEventListener(
+      AdEventType.ERROR,
+      error => {
+        console.warn('Interstitial ad failed to load:', error);
+        cleanupListeners();
+        setLoadingAd(false);
+        navigation.navigate(NavigationRoutes.Chore);
+      },
+    );
+
+    interstitial.load();
+
+    const cleanupListeners = () => {
+      loadedListener();
+      closedListener();
+      errorListener();
+    };
+  };
+
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: 'white',
-      }}>
+    <View style={{flex: 1, backgroundColor: 'white'}}>
+      {loadingAd && <LoaderOverlay />}
+
       <Bottom.Navigator
         screenOptions={({route}) => ({
           headerShown: false,
@@ -30,7 +87,6 @@ const BottomNavigation = ({navigation}) => {
           tabBarIcon: ({focused}) => {
             let SvgIcon;
             let label;
-
             switch (route.name) {
               case NavigationRoutes.Dashboard:
                 SvgIcon = DashPic;
@@ -49,7 +105,6 @@ const BottomNavigation = ({navigation}) => {
                 label = 'Setting';
                 break;
             }
-
             if (SvgIcon && label) {
               return (
                 <View style={{alignItems: 'center', marginTop: 20, width: 60}}>
@@ -85,7 +140,8 @@ const BottomNavigation = ({navigation}) => {
               <TouchableOpacity
                 {...props}
                 style={style.plusButtonContainer}
-                onPress={() => navigation.navigate(NavigationRoutes.Chore)}>
+                disabled={loadingAd} // ✅ Disable button while loading ad
+                onPress={handlePlusPress}>
                 <View style={style.plusButton}>
                   <PlusIcon color="white" />
                 </View>
@@ -107,7 +163,6 @@ const style = StyleSheet.create({
     height: 75,
     backgroundColor: '#F8F8F8',
     paddingHorizontal: 10,
-    //borderRadius: 40
   },
   plusButtonContainer: {
     justifyContent: 'center',
@@ -120,6 +175,7 @@ const style = StyleSheet.create({
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#0C2A4E',
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.3,

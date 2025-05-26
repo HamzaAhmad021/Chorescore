@@ -23,3 +23,7 @@ androidXAnnotation = "1.1.0"
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+
+//keystore_Password: chorescore12345
+//

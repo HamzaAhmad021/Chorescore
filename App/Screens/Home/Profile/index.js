@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {View, Text, TouchableOpacity} from 'react-native';
 import styles from './style';
 import CustomIconInput from '../../../Components/CustomInput';
@@ -6,54 +6,107 @@ import CustomButton from '../../../Components/CustomButton';
 import axios from 'axios';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import {COLORS} from '../../../Assets/Themes';
+import {useDispatch, useSelector} from 'react-redux';
+import {getRequest, putWithBearer} from '../../../Api/NetworkCalls';
+import {APIRoutes} from '../../../Api/ApiRoutes';
+import {setFamilyList, setUserData} from '../../../Redux/slicers/userDataSlice';
+import {Enum} from '../../../Constants/Enum';
+import LoaderOverlay from '../../../Components/LoaderOverlay';
 
 const Profile = ({navigation}) => {
+  const user = useSelector(state => state.userData.user);
+  const apiKey = useSelector(state => state.userData.apiKey);
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [LastName, setLastName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
 
-  const UserApi = async () => {
+  useEffect(() => {
+    if (user) {
+      setEmail(user.email || '');
+      setFirstName(user.first_name || '');
+      setLastName(user.last_name || '');
+    }
+  }, [user]);
+
+  const handleUpdateUser = async () => {
     try {
-      const response = await axios.get(
-        'https://dev.chorescore.nl/api/rest-auth/user/',
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
+      if (!apiKey) {
+        console.warn('No token available.');
+        return;
+      }
+      setLoading(true);
+      const data = {
+        first_name: firstName,
+        last_name: LastName,
+      };
+
+      const response = await putWithBearer(
+        APIRoutes.updateProfile,
+        data,
+        apiKey,
       );
 
-      console.log('User Data:', response.data);
-    } catch (error) {
-      if (error.response) {
-        console.log('Error:', error.response.data);
+      if (response?.status === Enum.success_status) {
+        console.log('Profile updated successfully:', response.data);
+        dispatch(setUserData(response.data));
+        await familyAPI();
       } else {
-        console.log('Error:', error.message);
+        console.warn('Failed to update profile:', response?.data);
       }
+    } catch (error) {
+      setLoading(false);
+      console.error('Update Error:', error.response?.data || error.message);
     }
   };
 
-  const deleteUser = async (userId) => {
+  const familyAPI = async () => {
     try {
-      const response = await axios.delete(`https://dev.chorescore.nl/api/profile/delete/${userId}`, {
-        headers: {
-          Authorization: '5f3f8d61bbed59f8a56d1a732213f296cf0f74cd',
-          'Content-Type': 'application/json',
-        },
-      });
-  
-      console.log('Delete Success:', response.data);
-    } catch (error) {
-      if (error.response) {
-        console.error('Delete Error:', error.response.data);
+      const response = await getRequest(APIRoutes.familyEP);
+
+      if (response?.status === Enum.success_status) {
+        dispatch(setFamilyList(response?.data));
+        navigation.goBack();
+        setLoading(false);
       } else {
-        console.error('Error:', error.message);
+        alert(Enum.something_wrong);
       }
+    } catch (error) {
+      setLoading(false);
+      alert(
+        error?.status === 403
+          ? error?.response?.data?.detail
+          : 'Please check your credentials.',
+      );
     }
   };
+
+  // const deleteUser = async userId => {
+  //   try {
+  //     const response = await axios.delete(
+  //       `https://dev.chorescore.nl/api/profile/delete/${userId}`,
+  //       {
+  //         headers: {
+  //           Authorization: '5f3f8d61bbed59f8a56d1a732213f296cf0f74cd',
+  //           'Content-Type': 'application/json',
+  //         },
+  //       },
+  //     );
+
+  //     console.log('Delete Success:', response.data);
+  //   } catch (error) {
+  //     if (error.response) {
+  //       console.error('Delete Error:', error.response.data);
+  //     } else {
+  //       console.error('Error:', error.message);
+  //     }
+  //   }
+  // };
 
   return (
     <View style={styles.container}>
+      {loading && <LoaderOverlay />}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <LeftIcon name="left" size={27} color={COLORS.grayScale} />
@@ -65,15 +118,16 @@ const Profile = ({navigation}) => {
         <CustomIconInput
           placeholder={'Enter your email'}
           placeholderTextColor={'lightgrey'}
-          additionalStyle={styles.inputExtra}
+          containerStyles={styles.inputExtra}
           value={email}
+          editable={false}
           onChangeText={setEmail}
         />
         <Text style={styles.email}>First Name</Text>
         <CustomIconInput
           placeholder={'Enter your first name'}
           placeholderTextColor={'lightgrey'}
-          additionalStyle={styles.inputExtra}
+          containerStyles={styles.inputExtra}
           value={firstName}
           onChangeText={setFirstName}
         />
@@ -81,20 +135,20 @@ const Profile = ({navigation}) => {
         <CustomIconInput
           placeholder={'Enter your last name'}
           placeholderTextColor={'lightgrey'}
-          additionalStyle={styles.inputExtra}
+          containerStyles={styles.inputExtra}
           value={LastName}
           onChangeText={setLastName}
         />
         <CustomButton
           title={'Continue'}
           extraStyle={{marginTop: 20, backgroundColor: COLORS.ParrotGreen}}
-          onPress={UserApi}
+          onPress={handleUpdateUser}
         />
-        <CustomButton
+        {/* <CustomButton
           title={'Delete Profile'}
           extraStyle={{marginTop: 20, backgroundColor: COLORS.ParrotGreen}}
           onPress={deleteUser}
-        />
+        /> */}
       </View>
     </View>
   );

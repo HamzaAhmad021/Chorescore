@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, Image, FlatList} from 'react-native';
+import React, {useState} from 'react';
+import {View, Text, TouchableOpacity, Alert} from 'react-native';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import {useSelector} from 'react-redux';
 import styles from './styles';
@@ -7,14 +7,16 @@ import CustomIconInput from '../../../Components/CustomInput';
 import {isValidEmail, validateError} from '../../../Utils';
 import {Enum, ERROR_MSG} from '../../../Constants/Enum';
 import CustomButton from '../../../Components/CustomButton';
-import {postRequest, postWithBearer} from '../../../Api/NetworkCalls';
+import {postRequest} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
+import LoaderOverlay from '../../../Components/LoaderOverlay';
 
 const InviteFamily = ({navigation}) => {
   const family = useSelector(state => state.userData.family);
   const user = useSelector(state => state.userData.user);
   const [name, setName] = useState({value: '', error: false});
   const [email, setEmail] = useState({value: '', error: false});
+  const [loading, setLoading] = useState(false); // ✅ loading state
 
   const checkValidation = () => {
     let checked = true;
@@ -37,35 +39,42 @@ const InviteFamily = ({navigation}) => {
   };
 
   const handleInviteSend = async () => {
+    setLoading(true); // ✅ show loading
     try {
       const body = {
         email: email?.value,
-        // family: family[0].id,
         name: name?.value,
-        // invitation_token: '<uuid>',
       };
-      await postWithBearer(APIRoutes.familyInvite, body)
-        .then(response => {
-          if (response?.status === Enum.success_status) {
-            navigation.goBack();
-          } else {
-            alert(Enum.something_wrong);
-          }
-        })
-        .catch(error => {
-          alert(
-            error?.status === 403
-              ? error?.response?.data?.detail
-              : 'Please check your credentials.',
-          );
-        });
+
+      const response = await postRequest(APIRoutes.familyInvite, body);
+
+      setLoading(false); // ✅ hide loading
+
+      if (response?.status === Enum.success_create_status) {
+        Alert.alert('Success', 'Invitation sent successfully.', [
+          {
+            text: 'OK',
+            onPress: () => navigation.goBack(),
+          },
+        ]);
+      } else {
+        Alert.alert('Error', Enum.something_wrong);
+      }
     } catch (error) {
-      console.log('invitation error->', error);
+      setLoading(false); // ✅ hide loading
+      console.log('invitation error ->', error);
+      Alert.alert(
+        'Error',
+        error?.status === 403
+          ? error?.response?.data?.detail
+          : 'Please check your credentials.',
+      );
     }
   };
 
   return (
     <View style={styles.Container}>
+      {loading && <LoaderOverlay />}
       <View style={styles.Screen}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <TouchableOpacity onPress={() => navigation.goBack()}>

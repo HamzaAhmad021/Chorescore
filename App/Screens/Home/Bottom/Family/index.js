@@ -11,28 +11,7 @@ import EditIcon from '../../../../Assets/Svg/EditIcon.svg';
 import CustomButton from '../../../../Components/CustomButton';
 import {COLORS} from '../../../../Assets/Themes';
 import {useSelector} from 'react-redux';
-import { NavigationRoutes } from '../../../../Navigation/NavigationRoutes';
-
-const membersData = [
-  {
-    id: '1',
-    name: 'Nobert',
-    isYou: true,
-    icon: <BoyPic />,
-  },
-  {
-    id: '2',
-    name: 'Rosey',
-    isYou: false,
-    icon: <GirlPic />,
-  },
-  {
-    id: '3',
-    name: 'Sahil',
-    isYou: false,
-    icon: <BoyPic />,
-  },
-];
+import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
 
 const Family = ({navigation}) => {
   const family = useSelector(state => state.userData.family);
@@ -44,7 +23,7 @@ const Family = ({navigation}) => {
         style={[
           styles.boxContainer,
           {
-            borderColor: item.id === user.pk ? '#7ED957' : '#E0E0E0',
+            borderColor: item?.id === user?.pk ? '#7ED957' : '#E0E0E0',
           },
         ]}>
         <View
@@ -59,15 +38,17 @@ const Family = ({navigation}) => {
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
               <Text style={styles.memberName}>
                 {'  '}
-                {item.first_name + ' ' + item.last_name}
+                {item?.first_name + ' ' + item?.last_name}
               </Text>
-              {item.id === user.pk && <Text style={styles.youText}>(You)</Text>}
+              {item?.id === user?.pk && (
+                <Text style={styles.youText}>(You)</Text>
+              )}
             </View>
           </View>
-          {item.id === user.pk && (
+          {item?.id === user?.pk && (
             <StarIcon name="star" size={20} color={'#8BCB34'} />
           )}
-          {!item.id === user.pk && (
+          {!item?.id === user?.pk && (
             <View style={{flexDirection: 'row', gap: 8}}>
               <EditIcon />
               <DeleteIcon />
@@ -94,9 +75,9 @@ const Family = ({navigation}) => {
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
-        <Text style={styles.morningText}>{family[0].name}’s Family</Text>
+        <Text style={styles.morningText}>{family[0]?.name}’s Family</Text>
         <View style={styles.memberView}>
-          <Text style={styles.amount}> {family[0].members.length}</Text>
+          <Text style={styles.amount}> {family[0]?.members.length}</Text>
           <Text style={styles.points}> members</Text>
         </View>
       </View>
@@ -107,16 +88,17 @@ const Family = ({navigation}) => {
     <View style={styles.Container}>
       <View style={styles.Screen}>
         <View style={styles.header}>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate(NavigationRoutes.Setting)}>
             <MenuBar />
           </TouchableOpacity>
           <Text style={styles.title}>Family Management</Text>
         </View>
-        {renderGradient()}
+        {family && renderGradient()}
         <Text style={styles.text}>All Members</Text>
         <FlatList
           data={family[0].members}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item?.id}
           renderItem={renderMemberItem}
           contentContainerStyle={{paddingBottom: 20}}
         />
@@ -126,7 +108,7 @@ const Family = ({navigation}) => {
         extraStyle={styles.btnExtraStyle}
         textStyle={styles.btnTextStyle}
         Add={true}
-        onPress={()=>navigation.navigate(NavigationRoutes.InviteFamily)}
+        onPress={() => navigation.navigate(NavigationRoutes.InviteFamily)}
       />
     </View>
   );

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "632129685350",
+    "project_id": "chorescore-1710f",
+    "storage_bucket": "chorescore-1710f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:632129685350:android:f70055d1101803617c2aa7",
+        "android_client_info": {
+          "package_name": "com.chorescore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmFkOw-EowycPDYCDMqz5vn0FF383kybY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      },
+      "admob_app_id": "ca-app-pub-5298200323843300~1185524898"
+    }
+  ],
+  "configuration_version": "1"
+}

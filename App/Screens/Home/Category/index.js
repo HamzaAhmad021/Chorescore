@@ -4,17 +4,105 @@ import {View, Text, TouchableOpacity, Image, FlatList} from 'react-native';
 import styles from './style';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import CustomButton from '../../../Components/CustomButton';
-import {useSelector} from 'react-redux';
-import {postRequest, putRequest} from '../../../Api/NetworkCalls';
+import {useDispatch, useSelector} from 'react-redux';
+import {
+  getRequest,
+  postRequest,
+} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
 import {Enum} from '../../../Constants/Enum';
-import { NavigationRoutes } from '../../../Navigation/NavigationRoutes';
+import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';
+import {
+  setPoints,
+  setPointsList,
+} from '../../../Redux/slicers/pointsHistorySlice';
+import LoaderOverlay from '../../../Components/LoaderOverlay';
 
 const Category = ({navigation, route}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [loading, setLoading] = useState(false);
   const choresList = route.params?.chores;
   const user = useSelector(state => state.userData.user);
   const family = useSelector(state => state.userData.family);
+  const dispatch = useDispatch();
+
+  const handlePointsUpdate = async () => {
+    if (!selectedCategory) {
+      return;
+    }
+    try {
+      setLoading(true);
+      const body = {
+        chore_id: 'cd444e23-4e76-4419-8210-cff2784d448c',
+        // family: {
+        //   name: family.length > 0 ? family[0].name : '',
+        //   id: family.length > 0 ? family[0].id : '',
+        // },
+        // player: {
+        //   first_name: user?.first_name,
+        //   last_name: user?.last_name,
+        // },
+        earned_points: Number(selectedCategory?.points),
+        earned_at: new Date().toISOString(),
+      };
+      await postRequest(APIRoutes.createPoints, body)
+        .then(response => {
+          if (response?.status === Enum.success_create_status) {
+            fetchPoints(user);
+          } else {
+            alert(Enum.something_wrong);
+          }
+        })
+        .catch(error => {
+          console.log(JSON.stringify(error));
+
+          alert(
+            error?.status === 403
+              ? error?.response?.data?.detail
+              : 'Please check your credentials.',
+          );
+        });
+    } catch (error) {
+      setLoading(false);
+      console.log('try error->', JSON.stringify(error));
+    }
+  };
+
+  const fetchPoints = async user => {
+    try {
+      const response = await getRequest(APIRoutes.pointScoreboard);
+
+      const userPoints = response?.data?.totals?.[user?.pk]?.total_points;
+
+      if (userPoints !== undefined && userPoints !== null) {
+        dispatch(setPoints(userPoints));
+      }
+      await fetchPointsHistory();
+    } catch (error) {
+      setLoading(false);
+      console.error('Failed to fetch points:', error);
+    }
+  };
+
+  const fetchPointsHistory = async () => {
+    try {
+      const response = await getRequest(APIRoutes.createPoints);
+
+      const userPointsList = response?.data;
+      if (userPointsList) {
+        dispatch(setPointsList(userPointsList));
+      }
+      setLoading(false);
+      navigation.reset({
+        index: 0,
+        routes: [{name: NavigationRoutes.BottomNavigation}],
+      });
+    } catch (error) {
+      setLoading(false);
+      console.error('Failed to fetch points List:', error);
+    }
+  };
+
   const renderItem = ({item}) => {
     const isSelected = selectedCategory === item;
     return (
@@ -52,53 +140,10 @@ const Category = ({navigation, route}) => {
       </TouchableOpacity>
     );
   };
-  console.log(user);
-  const handlePointsUpdate = async () => {
-    if (!selectedCategory) {
-      return;
-    }
-    try {
-      const body = {
-        chore: selectedCategory?.id || '',
-        family: {
-          name: family.length > 0 ? family[0].name : '',
-          id: family.length > 0 ? family[0].id : '',
-        },
-        player: {
-          first_name: user?.first_name,
-          last_name: user?.last_name,
-        },
-        earned_points: selectedCategory?.points,
-        earned_at: new Date().toISOString(),
-      };
-      await postRequest(APIRoutes.createPoints, body)
-        .then(response => {
-          console.log(JSON.stringify(response));
-          if (response?.status === Enum.success_status) {
-            navigation.reset({
-              index: 0,
-              routes: [{name: NavigationRoutes.BottomNavigation}],
-            });
-          } else {
-            alert(Enum.something_wrong);
-          }
-        })
-        .catch(error => {
-          console.log(JSON.stringify('Error->', error));
-
-          alert(
-            error?.status === 403
-              ? error?.response?.data?.detail
-              : 'Please check your credentials.',
-          );
-        });
-    } catch (error) {
-      console.log('try error->', error);
-    }
-  };
 
   return (
     <View style={styles.Container}>
+      {loading && <LoaderOverlay />}
       <View style={styles.Screen}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <TouchableOpacity onPress={() => navigation.goBack()}>

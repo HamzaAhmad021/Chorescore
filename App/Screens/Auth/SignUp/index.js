@@ -16,9 +16,18 @@ import {APIRoutes} from '../../../Api/ApiRoutes';
 import {getRequest, postRequest} from '../../../Api/NetworkCalls';
 import axios from 'axios';
 import {Enum, ERROR_MSG} from '../../../Constants/Enum';
-import {setApiKey, setUserData} from '../../../Redux/slicers/userDataSlice';
+import {
+  setApiKey,
+  setFamilyList,
+  setUserData,
+} from '../../../Redux/slicers/userDataSlice';
 import {isValidEmail, isValidPassword, validateError} from '../../../Utils';
 import {useDispatch} from 'react-redux';
+import LoaderOverlay from '../../../Components/LoaderOverlay';
+import {
+  setPoints,
+  setPointsList,
+} from '../../../Redux/slicers/pointsHistorySlice';
 
 const SignUp = ({navigation}) => {
   const dispatch = useDispatch();
@@ -33,6 +42,7 @@ const SignUp = ({navigation}) => {
   const [invitation, setInvitation] = useState('');
   const [email, setEmail] = useState({value: '', error: false});
   const [password, setPassword] = useState({value: '', error: false});
+  const [loading, setLoading] = useState(false);
 
   const checkValidation = () => {
     let checked = true;
@@ -65,6 +75,7 @@ const SignUp = ({navigation}) => {
       checked = false;
     }
     if (checked) {
+      setLoading(true); // start loading before API
       signUpAPI();
     }
   };
@@ -80,44 +91,102 @@ const SignUp = ({navigation}) => {
       family_name: familyName?.value,
       invitation_token: invitation,
     };
-    await postRequest(APIRoutes.SignUp, obj)
-      .then(response => {
-        if (response?.status === 201) {
-          dispatch(setApiKey(response?.data));
-          profileAPI();
-        } else {
-          alert(Enum.something_wrong);
-        }
-      })
-      .catch(error => {
-        alert(
-          error?.status === 403
-            ? error?.response?.data?.detail
-            : 'Please check your credentials.',
-        );
-      });
+
+    try {
+      const response = await postRequest(APIRoutes.SignUp, obj);
+      if (response?.status === 201) {
+        dispatch(setApiKey(response?.data));
+        profileAPI();
+      } else {
+        alert(Enum.something_wrong);
+        setLoading(false);
+      }
+    } catch (error) {
+      setLoading(false);
+      alert(
+        error?.status === 403
+          ? error?.response?.data?.detail
+          : 'Please check your credentials.',
+      );
+    }
   };
 
-  const profileAPI = () => {
-    getRequest(APIRoutes.Profile)
-      .then(response => {
-        if (response?.status === Enum.success_status) {
-          dispatch(setUserData(response?.data));
-          navigation.reset({
-            index: 0,
-            routes: [{name: NavigationRoutes.BottomNavigation}],
-          });
-        } else {
-          alert(Enum.something_wrong);
-        }
-      })
-      .catch(error => {
-        alert(
-          error?.status === 403
-            ? error?.response?.data?.detail
-            : 'Please check your credentials.',
-        );
+  const profileAPI = async () => {
+    try {
+      const response = await getRequest(APIRoutes.Profile);
+      if (response?.status === Enum.success_status) {
+        dispatch(setUserData(response?.data));
+        setLoading(false);
+        await familyAPI(response?.data); // Fetch family after setting user data
+        // navigation.reset({
+        //   index: 0,
+        //   routes: [{name: NavigationRoutes.BottomNavigation}],
+        // });
+      } else {
+        alert(Enum.something_wrong);
+        setLoading(false);
+      }
+    } catch (error) {
+      setLoading(false);
+      alert(
+        error?.status === 403
+          ? error?.response?.data?.detail
+          : 'Please check your credentials.',
+      );
+    }
+  };
+
+  const familyAPI = async userInfo => {
+    try {
+      const response = await getRequest(APIRoutes.familyEP);
+
+      if (response?.status === Enum.success_status) {
+        dispatch(setFamilyList(response?.data));
+        await fetchPoints(userInfo); // Fetch points after setting family list
+      } else {
+        alert(Enum.something_wrong);
+      }
+    } catch (error) {
+      alert(
+        error?.status === 403
+          ? error?.response?.data?.detail
+          : 'Please check your credentials.',
+      );
+    }
+  };
+
+  const fetchPoints = async user => {
+    try {
+      const response = await getRequest(APIRoutes.pointScoreboard);
+
+      const userPoints = response?.data?.totals?.[user?.pk]?.total_points;
+
+      if (userPoints !== undefined && userPoints !== null) {
+        dispatch(setPoints(userPoints));
+      } else {
+        dispatch(setPoints(0));
+      }
+      await fetchPointsHistory();
+    } catch (error) {
+      console.error('Failed to fetch points:', error);
+    }
+  };
+
+  const fetchPointsHistory = async () => {
+    try {
+      const response = await getRequest(APIRoutes.createPoints);
+
+      const userPointsList = response?.data;
+      if (userPointsList) {
+        dispatch(setPointsList(userPointsList));
+      }
+      navigation.reset({
+        index: 0,
+        routes: [{name: NavigationRoutes.BottomNavigation}],
       });
+    } catch (error) {
+      console.error('Failed to fetch points List:', error);
+    }
   };
 
   const renderInputView = () => (
@@ -235,7 +304,7 @@ const SignUp = ({navigation}) => {
         hidden={false}
         backgroundColor={COLORS.OffWhiteSmoke}
       />
-
+      {loading && <LoaderOverlay />}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <LeftIcon name="left" size={27} color={COLORS.grayScale} />

@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
 import {View, TextInput, TouchableOpacity, Text, Platform} from 'react-native';
-import styles from './style';
 import OpenEyeIcon from 'react-native-vector-icons/Feather';
 import CloseEyeIcon from 'react-native-vector-icons/Feather';
 import {COLORS} from '../../Assets/Themes';
+import styles from './style';
 
 const CustomIconInput = ({
   value,
@@ -16,17 +16,17 @@ const CustomIconInput = ({
   containerStyles,
   cursorColor,
   maxLength,
-  secureTextEntry,
-  isPasswordInput,
+  secureTextEntry = false,
   editable = true,
   error = false,
   errorMsg = '',
 }) => {
-  const [isPasswordVisible, setIsPasswordVisible] = useState(!secureTextEntry);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
-  const togglePasswordVisibility = () => {
-    setIsPasswordVisible(!isPasswordVisible);
-  };
+  const togglePasswordVisibility = () => setIsPasswordVisible(prev => !prev);
+
+  const isPasswordField = secureTextEntry;
+
   return (
     <>
       <View
@@ -34,6 +34,7 @@ const CustomIconInput = ({
           styles.inputView,
           containerStyles,
           {borderColor: error ? 'red' : 'transparent'},
+          {backgroundColor: !editable ? COLORS.lightGrey : COLORS.white},
         ]}>
         <TextInput
           style={[styles.input, additionalStyle]}
@@ -46,22 +47,22 @@ const CustomIconInput = ({
           maxLength={maxLength}
           autoCapitalize={autoCaptial}
           editable={editable}
-          secureTextEntry={!isPasswordVisible}
+          secureTextEntry={isPasswordField && !isPasswordVisible}
         />
-        {isPasswordInput && (
+        {isPasswordField && (
           <TouchableOpacity
             onPress={togglePasswordVisibility}
             style={styles.eyeIconContainer}>
             {isPasswordVisible ? (
-              <CloseEyeIcon
-                name="eye-off"
+              <OpenEyeIcon
+                name="eye"
                 size={23}
                 color={COLORS.grey}
                 style={{marginRight: 15}}
               />
             ) : (
-              <OpenEyeIcon
-                name="eye"
+              <CloseEyeIcon
+                name="eye-off"
                 size={23}
                 color={COLORS.grey}
                 style={{marginRight: 15}}
@@ -70,7 +71,7 @@ const CustomIconInput = ({
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text style={styles.Text}>{errorMsg}</Text>}
+      {error && errorMsg ? <Text style={styles.Text}>{errorMsg}</Text> : null}
     </>
   );
 };
