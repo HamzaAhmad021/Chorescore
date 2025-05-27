@@ -7,6 +7,7 @@ import {LineChart} from 'react-native-gifted-charts';
 import {COLORS} from '../../../../Assets/Themes';
 
 const screenWidth = Dimensions.get('window').width;
+const chartPadding = 32;
 
 const History = () => {
   const categories = useSelector(state => state.pointsHistory.pointsList || []);
@@ -84,7 +85,8 @@ const History = () => {
       style={{
         backgroundColor: COLORS.white,
         borderRadius: 16,
-        padding: 20,
+        paddingVertical: 20,
+        paddingHorizontal: 10,
         marginTop: 10,
       }}>
       <Text style={{fontSize: 16, fontWeight: '600', marginBottom: 10}}>
@@ -101,23 +103,24 @@ const History = () => {
         dataPointsColor={COLORS.ParrotGreen}
         dataPointsTextFontSize={14}
         xAxisColor={'lightgrey'}
-        xAxisLabelTextStyle={{color: '#5a5a5a', fontSize: 12}}
         yAxisColor="transparent"
+        spacing={screenWidth * 0.11}
         yAxisTextStyle={{color: '#5a5a5a', fontSize: 12}}
-        yAxisLabelWidth={30}
-        noOfSections={2}
-        width={screenWidth - 40} // Dynamic width with some padding
+        yAxisLabelWidth={20}
+        stepHeight={60}
+        noOfSections={3}
+        width={screenWidth - chartPadding} // Dynamic width with some padding
         rulesType="solid"
         rulesColor={COLORS.lightgrey}
         rulesThickness={1}
         pointerConfig={{
-          pointerStripHeight: 160,
+          pointerStripHeight: 180,
           pointerStripColor: COLORS.grayScale,
           pointerStripWidth: 2,
           pointerColor: COLORS.grayScale,
           radius: 6,
           pointerLabelWidth: 100,
-          pointerLabelHeight: 90,
+          pointerLabelHeight: 100,
           autoAdjustPointerLabelPosition: false,
           pointerLabelComponent: items => {
             // items = array with one object {value, label, date}
@@ -125,7 +128,7 @@ const History = () => {
             return (
               <View
                 style={{
-                  height: 90,
+                  height: 100,
                   width: 100,
                   justifyContent: 'center',
                   alignItems: 'center',

@@ -86,3 +86,17 @@ export const putWithBearer = (
 
   return apiRequest('PUT', apiRoute, data, contentType, headers);
 };
+
+export const deleteWithBearer = (
+  apiRoute = '',
+  token = '',
+  contentType = 'application/json',
+  customHeaders = {},
+) => {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    ...customHeaders,
+  };
+
+  return apiRequest('DELETE', apiRoute, null, contentType, headers);
+};

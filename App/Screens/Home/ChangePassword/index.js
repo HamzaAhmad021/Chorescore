@@ -49,7 +49,17 @@ const ChangePassword = ({navigation}) => {
     setNewPassword(prev => ({...prev, error: newPassError}));
     setConfirmPassword(prev => ({...prev, error: confirmPassError}));
 
-    if (isValid) handleChangePassword();
+    if (isValid) {
+      Alert.alert(
+        'Confirm',
+        'Are you sure you want to change password?',
+        [
+          {text: 'Cancel', style: 'cancel'},
+          {text: 'Yes', onPress: handleChangePassword},
+        ],
+        {cancelable: true},
+      );
+    }
   };
 
   const handleChangePassword = async () => {

@@ -9,7 +9,7 @@ export const ERROR_MSG = {
   valid_email: 'Please enter a valid Email.',
   full_name: 'Please enter full name.',
   first_name: 'Please enter first name.',
-  password: 'Password must be 8 characters with letters and numbers.',
+  password: 'Password must be 8 characters with letters, numbers and special character.',
   old_password: 'Please enter old password.',
   password_must_same: 'Confirm password must be same.',
   something_wrong: 'Something went wrong.',

@@ -103,11 +103,22 @@ const SignUp = ({navigation}) => {
       }
     } catch (error) {
       setLoading(false);
-      alert(
-        error?.status === 403
-          ? error?.response?.data?.detail
-          : 'Please check your credentials.',
-      );
+      console.log('Sign Up API Error:', JSON.stringify(error.response));
+      const errorData = error?.response?.data;
+      let message = 'Please check your credentials.';
+
+      if (typeof errorData === 'object' && errorData !== null) {
+        const firstKey = Object.keys(errorData)[0];
+        const firstError = errorData[firstKey];
+        console.log('First Error:', firstError);
+        if (firstError && firstError.length > 0) {
+          message = firstError[0];
+        } else if (typeof firstError === 'string') {
+          message = firstError;
+        }
+      }
+      console.log('Error Message:', error?.status);
+      alert(error?.status >= 500 ? 'Email already exists.':message);
     }
   };
 
@@ -128,6 +139,7 @@ const SignUp = ({navigation}) => {
       }
     } catch (error) {
       setLoading(false);
+      console.log('Profile API Error:', JSON.stringify(error));
       alert(
         error?.status === 403
           ? error?.response?.data?.detail

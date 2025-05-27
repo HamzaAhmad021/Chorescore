@@ -10,5 +10,7 @@ export const APIRoutes = {
   familyInvite: 'invitations/',
   pointScoreboard: 'point-history/scoreboard/',
   changePassword: 'rest-auth/password/change/',
-  updateProfile: '/rest-auth/user/',
+  updateProfile: 'rest-auth/user/',
+  deleteProfile: 'profile/delete/',
+  resetPassword: 'rest-auth/password/reset/',
 };

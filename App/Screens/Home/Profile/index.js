@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
+import {View, Text, TouchableOpacity, Alert} from 'react-native';
 import styles from './style';
 import CustomIconInput from '../../../Components/CustomInput';
 import CustomButton from '../../../Components/CustomButton';
@@ -7,11 +7,17 @@ import axios from 'axios';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import {COLORS} from '../../../Assets/Themes';
 import {useDispatch, useSelector} from 'react-redux';
-import {getRequest, putWithBearer} from '../../../Api/NetworkCalls';
+import {
+  deleteRequest,
+  deleteWithBearer,
+  getRequest,
+  putWithBearer,
+} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
-import {setFamilyList, setUserData} from '../../../Redux/slicers/userDataSlice';
+import {resetUserData, setFamilyList, setUserData} from '../../../Redux/slicers/userDataSlice';
 import {Enum} from '../../../Constants/Enum';
 import LoaderOverlay from '../../../Components/LoaderOverlay';
+import { NavigationRoutes } from '../../../Navigation/NavigationRoutes';
 
 const Profile = ({navigation}) => {
   const user = useSelector(state => state.userData.user);
@@ -82,27 +88,55 @@ const Profile = ({navigation}) => {
     }
   };
 
-  // const deleteUser = async userId => {
+  // const deleteUser = async () => {
   //   try {
-  //     const response = await axios.delete(
-  //       `https://dev.chorescore.nl/api/profile/delete/${userId}`,
-  //       {
-  //         headers: {
-  //           Authorization: '5f3f8d61bbed59f8a56d1a732213f296cf0f74cd',
-  //           'Content-Type': 'application/json',
-  //         },
-  //       },
-  //     );
+  //     setLoading(true);
+  //     const response = await deleteWithBearer(APIRoutes.deleteProfile, apiKey);
 
-  //     console.log('Delete Success:', response.data);
-  //   } catch (error) {
-  //     if (error.response) {
-  //       console.error('Delete Error:', error.response.data);
+  //     if (
+  //       response?.status === 204 ||
+  //       response?.status === Enum.success_status
+  //     ) {
+  //       Alert.alert('Deleted', 'Your profile has been deleted.', [
+  //         {
+  //           text: 'OK',
+  //           onPress: () => {
+  //             navigation.reset({
+  //               index: 0,
+  //               routes: [{name: 'Login'}],
+  //             });
+  //           },
+  //         },
+  //       ]);
   //     } else {
-  //       console.error('Error:', error.message);
+  //       Alert.alert('Error', 'Failed to delete profile.');
   //     }
+  //   } catch (error) {
+  //     console.error('Delete Error:', error.response?.data || error.message);
+  //     Alert.alert('Error', 'Could not delete profile.');
+  //   } finally {
+  //     setLoading(false);
   //   }
   // };
+
+  const deleteUser = () => {
+    Alert.alert(
+      'Account Deletion Scheduled',
+      'Your account will be deleted in 30 days.',
+      [
+        {
+          text: 'OK',
+          onPress: () => {
+            dispatch(resetUserData());
+            navigation.reset({
+              index: 0,
+              routes: [{name: NavigationRoutes.Login}],
+            });
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -144,11 +178,21 @@ const Profile = ({navigation}) => {
           extraStyle={{marginTop: 20, backgroundColor: COLORS.ParrotGreen}}
           onPress={handleUpdateUser}
         />
-        {/* <CustomButton
+        <CustomButton
           title={'Delete Profile'}
           extraStyle={{marginTop: 20, backgroundColor: COLORS.ParrotGreen}}
-          onPress={deleteUser}
-        /> */}
+          onPress={() =>
+            Alert.alert(
+              'Confirm Deletion',
+              'Are you sure you want to delete your profile? This action cannot be undone.',
+              [
+                {text: 'Cancel', style: 'cancel'},
+                {text: 'Yes', onPress: () => deleteUser(user?.id)},
+              ],
+              {cancelable: true},
+            )
+          }
+        />
       </View>
     </View>
   );

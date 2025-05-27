@@ -26,13 +26,6 @@ const settingsData = [
     icon: <ProfileIcon name="profile" size={30} color={'#8BCB34'} />,
   },
   {
-    id: '2',
-    label: 'FAQ',
-    icon: (
-      <DocumentIcon name="document-text-outline" size={27} color={'#8BCB34'} />
-    ),
-  },
-  {
     id: '3',
     label: 'Change Password',
     icon: <PrivacyIcon name="exclamationcircleo" size={27} color={'#8BCB34'} />,
@@ -40,7 +33,9 @@ const settingsData = [
   {
     id: '4',
     label: 'Privacy Policy',
-    icon: <PrivacyIcon name="exclamationcircleo" size={27} color={'#8BCB34'} />,
+    icon: (
+      <DocumentIcon name="document-text-outline" size={27} color={'#8BCB34'} />
+    ),
   },
   {
     id: '5',
@@ -48,6 +43,7 @@ const settingsData = [
     icon: <LogIcon name="log-out" size={30} color={'red'} />,
   },
 ];
+
 const itemSkus = ['com.chorescore.adds'];
 
 const Setting = ({navigation}) => {
@@ -57,6 +53,7 @@ const Setting = ({navigation}) => {
   const handleSubscribe = async () => {
     try {
       const products = await RNIap.getProducts({skus: itemSkus});
+      console.log('Available products:', products);
       const selectedProduct = products[0];
       if (!selectedProduct) {
         Alert.alert('Error', 'Subscription product not found.');
@@ -64,7 +61,7 @@ const Setting = ({navigation}) => {
       }
 
       const purchase = await RNIap.requestPurchase({
-        sku: selectedProduct?.productId,
+        skus: itemSkus,
       });
 
       if (purchase?.productId === itemSkus[0]) {
@@ -90,12 +87,29 @@ const Setting = ({navigation}) => {
       }}
       onPress={() => {
         if (item.label === 'Log Out') {
-          postRequest(APIRoutes.Logout);
-          dispatch(resetUserData());
-          navigation.reset({
-            index: 0,
-            routes: [{name: NavigationRoutes.Login}],
-          });
+          Alert.alert(
+            'Confirm Logout',
+            'Are you sure you want to log out?',
+            [
+              {
+                text: 'Cancel',
+                style: 'cancel',
+              },
+              {
+                text: 'Log Out',
+                onPress: () => {
+                  postRequest(APIRoutes.Logout);
+                  dispatch(resetUserData());
+                  navigation.reset({
+                    index: 0,
+                    routes: [{name: NavigationRoutes.Login}],
+                  });
+                },
+                style: 'destructive',
+              },
+            ],
+            {cancelable: true},
+          );
         } else if (item.label === 'Change Password') {
           navigation.navigate(NavigationRoutes.ChangePassword);
         } else if (item.label === 'Profile') {

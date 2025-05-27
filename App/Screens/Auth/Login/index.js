@@ -22,14 +22,16 @@ import {
 import {isValidEmail, isValidPassword, validateError} from '../../../Utils';
 import {Enum, ERROR_MSG} from '../../../Constants/Enum';
 import LoaderOverlay from '../../../Components/LoaderOverlay';
-import {setPoints, setPointsList} from '../../../Redux/slicers/pointsHistorySlice';
+import {
+  setPoints,
+  setPointsList,
+} from '../../../Redux/slicers/pointsHistorySlice';
 
 const Login = ({navigation}) => {
   const dispatch = useDispatch();
   const [nameEmail, setNameEmail] = useState({value: '', error: false});
   const [password, setPassword] = useState({value: '', error: false});
   const [loading, setLoading] = useState(false);
-
   const checkValidation = () => {
     let checked = true;
     if (nameEmail?.value === '') {
@@ -63,11 +65,23 @@ const Login = ({navigation}) => {
         alert(Enum.something_wrong);
       }
     } catch (error) {
-      alert(
-        error?.status === 403
-          ? error?.response?.data?.detail
-          : 'Please check your credentials.',
-      );
+      setLoading(false);
+      console.log('login API Error:', JSON.stringify(error.response));
+      const errorData = error?.response?.data;
+      let message = 'Please check your credentials.';
+
+      if (typeof errorData === 'object' && errorData !== null) {
+        const firstKey = Object.keys(errorData)[0];
+        const firstError = errorData[firstKey];
+        console.log('First Error:', firstError);
+        if (firstError && firstError.length > 0) {
+          message = firstError[0];
+        } else if (typeof firstError === 'string') {
+          message = firstError;
+        }
+      }
+      console.log('Error Message:', error?.status);
+      alert(error?.status >= 500 ? 'Email already exists.' : message);
     } finally {
       setLoading(false);
     }
@@ -84,11 +98,23 @@ const Login = ({navigation}) => {
         alert(Enum.something_wrong);
       }
     } catch (error) {
-      alert(
-        error?.status === 403
-          ? error?.response?.data?.detail
-          : 'Please check your credentials.',
-      );
+      setLoading(false);
+      console.log('profile API Error:', JSON.stringify(error.response));
+      const errorData = error?.response?.data;
+      let message = 'Please check your credentials.';
+
+      if (typeof errorData === 'object' && errorData !== null) {
+        const firstKey = Object.keys(errorData)[0];
+        const firstError = errorData[firstKey];
+        console.log('First Error:', firstError);
+        if (firstError && firstError.length > 0) {
+          message = firstError[0];
+        } else if (typeof firstError === 'string') {
+          message = firstError;
+        }
+      }
+      console.log('Error Message:', error?.status);
+      alert(error?.status >= 500 ? 'Email already exists.' : message);
     }
   };
 
@@ -103,11 +129,23 @@ const Login = ({navigation}) => {
         alert(Enum.something_wrong);
       }
     } catch (error) {
-      alert(
-        error?.status === 403
-          ? error?.response?.data?.detail
-          : 'Please check your credentials.',
-      );
+      setLoading(false);
+      console.log('Sign Up API Error:', JSON.stringify(error.response));
+      const errorData = error?.response?.data;
+      let message = 'Please check your credentials.';
+
+      if (typeof errorData === 'object' && errorData !== null) {
+        const firstKey = Object.keys(errorData)[0];
+        const firstError = errorData[firstKey];
+        console.log('First Error:', firstError);
+        if (firstError && firstError.length > 0) {
+          message = firstError[0];
+        } else if (typeof firstError === 'string') {
+          message = firstError;
+        }
+      }
+      console.log('Error Message:', error?.status);
+      alert(error?.status >= 500 ? 'Email already exists.' : message);
     }
   };
 

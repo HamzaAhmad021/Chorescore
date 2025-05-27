@@ -75,9 +75,17 @@ const Family = ({navigation}) => {
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
-        <Text style={styles.morningText}>{family[0]?.name}’s Family</Text>
+        <Text style={styles.morningText}>
+          {family && family.length > 0
+            ? `${family[0]?.name}’s Family`
+            : 'Family'}
+        </Text>
         <View style={styles.memberView}>
-          <Text style={styles.amount}> {family[0]?.members.length}</Text>
+          <Text style={styles.amount}>
+            {family && family.length > 0
+              ? family[0]?.members.length
+              : 0}
+          </Text>
           <Text style={styles.points}> members</Text>
         </View>
       </View>
@@ -97,7 +105,7 @@ const Family = ({navigation}) => {
         {family && renderGradient()}
         <Text style={styles.text}>All Members</Text>
         <FlatList
-          data={family[0].members}
+          data={family && family.length > 0 ? family[0].members : []}
           keyExtractor={item => item?.id}
           renderItem={renderMemberItem}
           contentContainerStyle={{paddingBottom: 20}}

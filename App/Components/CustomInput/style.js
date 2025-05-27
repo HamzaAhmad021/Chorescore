@@ -22,7 +22,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 8,
-    borderWidth: 1
+    borderWidth: 1,
+    marginTop: 10,
   },
   Text: {
     fontSize: 13,
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginTop: 5,
     marginBottom: -5,
-    marginRight: 5
+    marginRight: 5,
   },
 });
 export default styles;
