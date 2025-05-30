@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
-  ActivityIndicator,
 } from 'react-native';
 import MenuBar from '../../../../Assets/Svg/MenuBar.svg';
 import ProfilePic from '../../../../Assets/Svg/ProfilePic.svg';
@@ -18,49 +17,69 @@ import CustomButton from '../../../../Components/CustomButton';
 import BoyPic from '../../../../Assets/Svg/BoyPic.svg';
 import GirlPic from '../../../../Assets/Svg/GirlsPic.svg';
 import PlusPic from '../../../../Assets/Svg/PlusPic.svg';
-import GoloPic from '../../../../Assets/Svg/Golo.svg';
 import {NavigationRoutes} from '../../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../../Assets/Themes';
 import {useSelector} from 'react-redux';
-import {getRequest} from '../../../../Api/NetworkCalls';
-import {APIRoutes} from '../../../../Api/ApiRoutes';
-import {useFocusEffect} from '@react-navigation/native';
+import {
+  InterstitialAd,
+  AdEventType,
+  TestIds,
+} from 'react-native-google-mobile-ads';
+import LoaderOverlay from '../../../../Components/LoaderOverlay';
 
 const Dashboard = ({navigation}) => {
   const user = useSelector(state => state.userData.user);
   const family = useSelector(state => state.userData.family);
   const totalPoints = useSelector(state => state.pointsHistory.points);
   const [points, setPoints] = useState(0);
+  const [loadingAd, setLoadingAd] = useState(false);
+  const isSubscribed = useSelector(state => state.userData?.isSubscribed);
+  // const adUnitId = __DEV__ ? TestIds.INTERSTITIAL : 'ca-app-pub-5298200323843300/1472465353';
+  const adUnitId = 'ca-app-pub-5298200323843300/1472465353';
+
   const handleAddPress = () => {
-    navigation.navigate(NavigationRoutes.Chore);
+    if (isSubscribed) {
+      navigation.navigate(NavigationRoutes.Chore);
+      return;
+    }
+
+    const interstitial = InterstitialAd.createForAdRequest(adUnitId);
+    setLoadingAd(true);
+
+    const loadedListener = interstitial.addAdEventListener(
+      AdEventType.LOADED,
+      () => {
+        interstitial.show();
+        setLoadingAd(false);
+      },
+    );
+
+    const closedListener = interstitial.addAdEventListener(
+      AdEventType.CLOSED,
+      () => {
+        cleanupListeners();
+        navigation.navigate(NavigationRoutes.Chore);
+      },
+    );
+
+    const errorListener = interstitial.addAdEventListener(
+      AdEventType.ERROR,
+      error => {
+        console.warn('Ad error:', error);
+        cleanupListeners();
+        setLoadingAd(false);
+        navigation.navigate(NavigationRoutes.Chore);
+      },
+    );
+
+    const cleanupListeners = () => {
+      loadedListener();
+      closedListener();
+      errorListener();
+    };
+
+    interstitial.load();
   };
-  const [isLoadingPoints, setIsLoadingPoints] = useState(true);
-
-  // const fetchPoints = async () => {
-  //   try {
-  //     setIsLoadingPoints(true);
-  //     const response = await getRequest(APIRoutes.pointScoreboard);
-
-  //     const userPoints = response?.data?.totals?.[user?.pk]?.total_points;
-
-  //     if (userPoints !== undefined && userPoints !== null) {
-  //       setPoints(userPoints);
-  //     } else {
-  //       setPoints(0);
-  //     }
-  //   } catch (error) {
-  //     console.error('Failed to fetch points:', error);
-  //     setPoints(0);
-  //   } finally {
-  //     setIsLoadingPoints(false);
-  //   }
-  // };
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     fetchPoints();
-  //   }, []),
-  // );
 
   useEffect(() => {
     if (totalPoints !== undefined && totalPoints !== null) {
@@ -91,13 +110,6 @@ const Dashboard = ({navigation}) => {
     },
     ...memberData,
   ];
-
-  const leaderboardData = [
-    {id: '1', name: 'You', score: 450, icon: <BoyPic />},
-    {id: '2', name: 'Rosey', score: 170, icon: <GirlPic />},
-    {id: '3', name: 'Sahil', score: 110, icon: <BoyPic />},
-  ];
-
   const renderHeader = () => (
     <View style={styles.header}>
       <TouchableOpacity
@@ -168,6 +180,8 @@ const Dashboard = ({navigation}) => {
         hidden={false}
         backgroundColor={COLORS.OffWhiteSmoke}
       />
+      {loadingAd && <LoaderOverlay />}
+
       <ScrollView style={styles.screen} showsVerticalScrollIndicator={false}>
         {renderHeader()}
         {renderBox()}

@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {View, Text, FlatList, TouchableOpacity} from 'react-native';
+import {View, Text, FlatList, TouchableOpacity, Linking} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import styles from './style';
 import ProfileIcon from 'react-native-vector-icons/AntDesign';
@@ -76,6 +76,12 @@ const Setting = ({navigation}) => {
       Alert.alert('Error', 'Something went wrong. Please try again.');
     }
   };
+  const handlePrivacyPress = () => {
+    const url = 'https://dev.chorescore.nl/privacy.html';
+    Linking.openURL(url).catch(err => {
+      console.warn('Failed to open URL:', err);
+    });
+  };
 
   const renderItem = ({item}) => (
     <TouchableOpacity
@@ -112,6 +118,8 @@ const Setting = ({navigation}) => {
           );
         } else if (item.label === 'Change Password') {
           navigation.navigate(NavigationRoutes.ChangePassword);
+        } else if (item.label === 'Privacy Policy') {
+          handlePrivacyPress();
         } else if (item.label === 'Profile') {
           navigation.navigate(NavigationRoutes.Profile);
         }

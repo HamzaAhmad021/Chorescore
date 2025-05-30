@@ -11,7 +11,11 @@ import CustomIconInput from '../../../Components/CustomInput';
 import CustomButton from '../../../Components/CustomButton';
 import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';
 import {COLORS} from '../../../Assets/Themes';
-import {getRequest, postRequest} from '../../../Api/NetworkCalls';
+import {
+  getRequest,
+  getWithBearer,
+  postRequest,
+} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
 import {useDispatch} from 'react-redux';
 import {
@@ -26,6 +30,7 @@ import {
   setPoints,
   setPointsList,
 } from '../../../Redux/slicers/pointsHistorySlice';
+import axios from 'axios';
 
 const Login = ({navigation}) => {
   const dispatch = useDispatch();
@@ -60,7 +65,7 @@ const Login = ({navigation}) => {
 
       if (response?.status === Enum.success_status) {
         dispatch(setApiKey(response?.data?.key));
-        await profileAPI(); // chaining next step
+        await profileAPI(response?.data?.key); // chaining next step
       } else {
         alert(Enum.something_wrong);
       }
@@ -87,9 +92,31 @@ const Login = ({navigation}) => {
     }
   };
 
-  const profileAPI = async () => {
+  const profileAPI = async token => {
     try {
+      // let config = {
+      //   method: 'get',
+      //   maxBodyLength: Infinity,
+      //   url: 'https://dev.chorescore.nl/api/profile/',
+      //   headers: {
+      //     Accept: 'application/json',
+      //     sessionid: '••••••',
+      //     Cookie: 'sessionid=xdjvax5vx5xtamhpedi2qdg97vx35bau',
+      //     'x-api-key': token,
+      //   },
+      // };
+
+      // axios
+      //   .request(config)
+      //   .then(response => {
+      //     console.log(JSON.stringify(response.data));
+      //   })
+      //   .catch(error => {
+      //     console.log(error);
+      //   });
+      console.log('profile API called with token:', token);
       const response = await getRequest(APIRoutes.Profile);
+      console.log('profile API response:', JSON.stringify(response));
 
       if (response?.status === Enum.success_status) {
         dispatch(setUserData(response?.data));
@@ -99,7 +126,8 @@ const Login = ({navigation}) => {
       }
     } catch (error) {
       setLoading(false);
-      console.log('profile API Error:', JSON.stringify(error.response));
+      console.log('profile API Error complete:', JSON.stringify(error));
+      console.log('profile API Error:', JSON.stringify(error));
       const errorData = error?.response?.data;
       let message = 'Please check your credentials.';
 

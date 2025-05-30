@@ -5,10 +5,7 @@ import styles from './style';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import CustomButton from '../../../Components/CustomButton';
 import {useDispatch, useSelector} from 'react-redux';
-import {
-  getRequest,
-  postRequest,
-} from '../../../Api/NetworkCalls';
+import {getRequest, postRequest} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
 import {Enum} from '../../../Constants/Enum';
 import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';
@@ -33,15 +30,7 @@ const Category = ({navigation, route}) => {
     try {
       setLoading(true);
       const body = {
-        chore_id: 'cd444e23-4e76-4419-8210-cff2784d448c',
-        // family: {
-        //   name: family.length > 0 ? family[0].name : '',
-        //   id: family.length > 0 ? family[0].id : '',
-        // },
-        // player: {
-        //   first_name: user?.first_name,
-        //   last_name: user?.last_name,
-        // },
+        chore_id: selectedCategory?.id,
         earned_points: Number(selectedCategory?.points),
         earned_at: new Date().toISOString(),
       };

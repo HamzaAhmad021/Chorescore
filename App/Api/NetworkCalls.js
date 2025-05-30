@@ -65,6 +65,8 @@ export const postWithBearer = (
 ) => {
   const headers = {
     Authorization: `Bearer ${token}`,
+    Accept: 'application/json',
+    'Content-Type': contentType,
     ...customHeaders,
   };
 
@@ -85,6 +87,20 @@ export const putWithBearer = (
   };
 
   return apiRequest('PUT', apiRoute, data, contentType, headers);
+};
+export const getWithBearer = (
+  apiRoute = '',
+  data = null,
+  token = '',
+  contentType = 'application/json',
+  customHeaders = {},
+) => {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    ...customHeaders,
+  };
+
+  return apiRequest('GET', apiRoute, data, contentType, headers);
 };
 
 export const deleteWithBearer = (
