@@ -1,14 +1,14 @@
-import {StyleSheet} from 'react-native';
-import { COLORS } from '../../../../Assets/Themes';
+import {Platform, StyleSheet} from 'react-native';
+import {COLORS} from '../../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   Container: {
     backgroundColor: COLORS.OffWhiteSmoke,
     flex: 1,
+    paddingTop: Platform.OS === 'ios' ? 50 : 0,
   },
   Screen: {
     flex: 1,
-    marginHorizontal: 20,
   },
   headerName: {
     fontSize: 15,
@@ -18,12 +18,14 @@ const styles = StyleSheet.create({
   },
   Header: {
     marginVertical: 10,
+    marginHorizontal: 20,
   },
   title: {
     fontSize: 24,
     fontWeight: '700',
     color: COLORS.grayScale,
     marginTop: 10,
+    paddingHorizontal: 20,
   },
   headerTitle: {
     fontSize: 22,
@@ -44,6 +46,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 10,
     marginBottom: 10,
+    marginHorizontal: 20,
   },
   text: {
     fontSize: 14,
@@ -51,8 +54,6 @@ const styles = StyleSheet.create({
     color: COLORS.grayScale,
   },
   BoxContainer: {
-    width: '100%',
-    //aspectRatio: 1,
     borderRadius: 17,
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
@@ -62,6 +63,7 @@ const styles = StyleSheet.create({
     marginVertical: 5,
     padding: 13,
     backgroundColor: COLORS.white,
+    marginHorizontal: 20,
   },
   text: {
     fontSize: 16,

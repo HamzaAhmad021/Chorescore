@@ -64,16 +64,16 @@ const Family = ({navigation}) => {
       end={{x: 1, y: 0}}
       colors={[COLORS.OffWhite, COLORS.LightSkyBlue]}
       style={{
-        width: '100%',
-        borderRadius: 15,
         marginTop: 15,
-        padding: 20,
+        borderRadius: 15,
+        marginHorizontal: 20,
       }}>
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          padding: 15,
         }}>
         <Text style={styles.morningText}>
           {family && family.length > 0
@@ -82,9 +82,7 @@ const Family = ({navigation}) => {
         </Text>
         <View style={styles.memberView}>
           <Text style={styles.amount}>
-            {family && family.length > 0
-              ? family[0]?.members.length
-              : 0}
+            {family && family.length > 0 ? family[0]?.members.length : 0}
           </Text>
           <Text style={styles.points}> members</Text>
         </View>
@@ -108,7 +106,7 @@ const Family = ({navigation}) => {
           data={family && family.length > 0 ? family[0].members : []}
           keyExtractor={item => item?.id}
           renderItem={renderMemberItem}
-          contentContainerStyle={{paddingBottom: 20}}
+          contentContainerStyle={{paddingBottom: 20, paddingHorizontal: 20}}
         />
       </View>
       <CustomButton

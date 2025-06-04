@@ -5,7 +5,10 @@ import styles from './style';
 import LeftIcon from 'react-native-vector-icons/AntDesign';
 import CustomButton from '../../../Components/CustomButton';
 import {useDispatch, useSelector} from 'react-redux';
-import {getRequest, postRequest} from '../../../Api/NetworkCalls';
+import {
+  getRequest,
+  postRequest,
+} from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
 import {Enum} from '../../../Constants/Enum';
 import {NavigationRoutes} from '../../../Navigation/NavigationRoutes';

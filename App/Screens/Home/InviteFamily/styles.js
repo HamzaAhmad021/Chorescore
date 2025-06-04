@@ -1,10 +1,11 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {COLORS} from '../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   Container: {
     backgroundColor: '#f0fcf4',
     flex: 1,
+     paddingTop: Platform.OS === 'ios' ? 50 : 0,
   },
   Screen: {
     flex: 1,
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
   },
   btnExtra: {
     backgroundColor: COLORS.ParrotGreen,
-    marginBottom: 20,
+    marginBottom: Platform.OS === 'ios' ? 40 : 20,
   },
   textExtraStyle: {
     color: COLORS.grayScale,

@@ -14,6 +14,7 @@ import {COLORS} from '../../../Assets/Themes';
 import {
   getRequest,
   getWithBearer,
+  IOSGetRequest,
   postRequest,
 } from '../../../Api/NetworkCalls';
 import {APIRoutes} from '../../../Api/ApiRoutes';
@@ -96,14 +97,14 @@ const Login = ({navigation}) => {
     try {
       // let config = {
       //   method: 'get',
-      //   maxBodyLength: Infinity,
       //   url: 'https://dev.chorescore.nl/api/profile/',
       //   headers: {
       //     Accept: 'application/json',
-      //     sessionid: '••••••',
-      //     Cookie: 'sessionid=xdjvax5vx5xtamhpedi2qdg97vx35bau',
+      //     // sessionid: '••••••',
+      //     // Cookie: 'sessionid=xdjvax5vx5xtamhpedi2qdg97vx35bau',
       //     'x-api-key': token,
       //   },
+      //   data: '',
       // };
 
       // axios
@@ -114,9 +115,9 @@ const Login = ({navigation}) => {
       //   .catch(error => {
       //     console.log(error);
       //   });
-      console.log('profile API called with token:', token);
+      // setLoading(false);
+      // return;
       const response = await getRequest(APIRoutes.Profile);
-      console.log('profile API response:', JSON.stringify(response));
 
       if (response?.status === Enum.success_status) {
         dispatch(setUserData(response?.data));
@@ -126,8 +127,6 @@ const Login = ({navigation}) => {
       }
     } catch (error) {
       setLoading(false);
-      console.log('profile API Error complete:', JSON.stringify(error));
-      console.log('profile API Error:', JSON.stringify(error));
       const errorData = error?.response?.data;
       let message = 'Please check your credentials.';
 
@@ -141,7 +140,7 @@ const Login = ({navigation}) => {
           message = firstError;
         }
       }
-      console.log('Error Message:', error?.status);
+      console.log('Error Message:', error);
       alert(error?.status >= 500 ? 'Email already exists.' : message);
     }
   };

@@ -129,29 +129,31 @@ const Dashboard = ({navigation}) => {
       end={{x: 1, y: 0}}
       colors={[COLORS.OffWhite, COLORS.LightSkyBlue]}
       style={styles.linear}>
-      <Text style={styles.name}>
-        Hello, {user?.first_name} {user?.last_name}
-      </Text>
-      <Text style={styles.morningText}>Good Morning</Text>
-      <View style={styles.innerContent}>
-        <Text style={styles.name}>Your current score</Text>
-        {points ? (
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <StarIcon name="star" size={20} color={'#FFC000'} />
+      <View style={styles.box}>
+        <Text style={styles.name}>
+          Hello, {user?.first_name} {user?.last_name}
+        </Text>
+        <Text style={styles.morningText}>Good Morning</Text>
+        <View style={styles.innerContent}>
+          <Text style={styles.name}>Your current score</Text>
+          {points ? (
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <StarIcon name="star" size={20} color={'#FFC000'} />
 
-            <Text style={styles.amount}> {points}</Text>
-            <Text style={styles.points}> pts</Text>
-          </View>
-        ) : (
-          <Text style={styles.points}>No Record Found</Text>
-        )}
+              <Text style={styles.amount}> {points}</Text>
+              <Text style={styles.points}> pts</Text>
+            </View>
+          ) : (
+            <Text style={styles.points}>No Record Found</Text>
+          )}
+        </View>
+        <CustomButton
+          title={'+ Add Score'}
+          extraStyle={styles.btnExtraStyle}
+          textStyle={styles.textExtraStyle}
+          onPress={handleAddPress}
+        />
       </View>
-      <CustomButton
-        title={'+ Add Score'}
-        extraStyle={styles.btnExtraStyle}
-        textStyle={styles.textExtraStyle}
-        onPress={handleAddPress}
-      />
     </LinearGradient>
   );
 
@@ -161,6 +163,7 @@ const Dashboard = ({navigation}) => {
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginTop: 20,
+        paddingHorizontal: 20,
       }}>
       <View style={{flexDirection: 'row', alignItems: 'center'}}>
         <Text style={styles.headerTitle}>LeaderBoard</Text>
@@ -209,6 +212,7 @@ const Dashboard = ({navigation}) => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             marginTop: 20,
+            paddingHorizontal: 20,
           }}>
           <Text style={styles.headerTitle}>Family Members</Text>
           <TouchableOpacity

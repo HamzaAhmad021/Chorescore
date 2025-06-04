@@ -1,10 +1,11 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {COLORS} from '../../../Assets/Themes';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.OffWhiteSmoke,
+    paddingTop: Platform.OS === 'ios' ? 50 : 0,
   },
   inputExtra: {
     shadowColor: 'black',

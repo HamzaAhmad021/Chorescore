@@ -88,6 +88,7 @@ const History = () => {
         paddingVertical: 20,
         paddingHorizontal: 10,
         marginTop: 10,
+        marginHorizontal: 20,
       }}>
       <Text style={{fontSize: 16, fontWeight: '600', marginBottom: 10}}>
         Last 7 Days
@@ -192,6 +193,7 @@ const History = () => {
             flexDirection: 'row',
             marginTop: 20,
             alignItems: 'center',
+            marginHorizontal: 20,
           }}>
           <Text style={styles.headerTitle}>Score History</Text>
           <Text style={styles.days}>{'  '}Last 30 Days</Text>

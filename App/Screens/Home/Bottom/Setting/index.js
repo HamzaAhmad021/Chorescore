@@ -56,7 +56,7 @@ const Setting = ({navigation}) => {
       console.log('Available products:', products);
       const selectedProduct = products[0];
       if (!selectedProduct) {
-        Alert.alert('Error', 'Subscription product not found.');
+        console.log('Error', 'Subscription product not found.');
         return;
       }
 
@@ -73,7 +73,10 @@ const Setting = ({navigation}) => {
       }
     } catch (error) {
       console.log('Subscription error:', error);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      Alert.alert(
+        'Unavailable',
+        'Subscriptions not available at the moment. Please try again later.',
+      );
     }
   };
   const handlePrivacyPress = () => {
@@ -149,25 +152,26 @@ const Setting = ({navigation}) => {
                   style={{
                     margin: 20,
                     borderRadius: 12,
-                    padding: 20,
                     elevation: 4,
                     shadowColor: '#000',
                     shadowOffset: {width: 0, height: 2},
                     shadowOpacity: 0.3,
                     shadowRadius: 4,
                   }}>
-                  <Text
-                    style={{
-                      color: '#fff',
-                      fontSize: 18,
-                      fontWeight: 'bold',
-                      marginBottom: 5,
-                    }}>
-                    Enjoy an Ad-Free Experience
-                  </Text>
-                  <Text style={{color: '#fff', fontSize: 14}}>
-                    Tap here to subscribe and remove all ads
-                  </Text>
+                  <View style={{padding: 20, alignItems: 'center'}}>
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: 18,
+                        fontWeight: 'bold',
+                        marginBottom: 5,
+                      }}>
+                      Enjoy an Ad-Free Experience
+                    </Text>
+                    <Text style={{color: '#fff', fontSize: 14}}>
+                      Tap here to subscribe and remove all ads
+                    </Text>
+                  </View>
                 </LinearGradient>
               </TouchableOpacity>
             )}

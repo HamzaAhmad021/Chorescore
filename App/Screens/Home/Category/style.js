@@ -1,9 +1,10 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 
 const styles = StyleSheet.create({
   Container: {
     backgroundColor: '#f0fcf4',
     flex: 1,
+    paddingTop: Platform.OS === 'ios' ? 50 : 0,
   },
   Screen: {
     flex: 1,

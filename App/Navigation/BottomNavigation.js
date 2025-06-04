@@ -28,7 +28,7 @@ const adUnitId = 'ca-app-pub-5298200323843300/1472465353';
 const BottomNavigation = ({navigation}) => {
   const interstitialRef = useRef(InterstitialAd.createForAdRequest(adUnitId));
   const isSubscribed = useSelector(state => state.subscription.isSubscribed);
-  const [loadingAd, setLoadingAd] = useState(false); // ✅ Loading state
+  const [loadingAd, setLoadingAd] = useState(false);
 
   const handlePlusPress = () => {
     if (isSubscribed) {
@@ -37,13 +37,13 @@ const BottomNavigation = ({navigation}) => {
     }
 
     const interstitial = interstitialRef.current;
-    setLoadingAd(true); // ✅ Show loading overlay
+    setLoadingAd(true);
 
     const loadedListener = interstitial.addAdEventListener(
       AdEventType.LOADED,
       () => {
         interstitial.show();
-        setLoadingAd(false); // ✅ Hide when ad is ready
+        setLoadingAd(false);
       },
     );
 
@@ -140,7 +140,7 @@ const BottomNavigation = ({navigation}) => {
               <TouchableOpacity
                 {...props}
                 style={style.plusButtonContainer}
-                disabled={loadingAd} // ✅ Disable button while loading ad
+                disabled={loadingAd}
                 onPress={handlePlusPress}>
                 <View style={style.plusButton}>
                   <PlusIcon color="white" />

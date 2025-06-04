@@ -11,10 +11,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
     justifyContent: 'space-between',
     flexDirection: 'row',
+    paddingHorizontal: 20,
   },
   screen: {
     flex: 1,
-    marginHorizontal: 20,
   },
   profileBack: {
     width: 35,
@@ -75,7 +75,6 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   boyView: {
-    width: '100%',
     backgroundColor: COLORS.white,
     borderRadius: 10,
     padding: 15,
@@ -87,7 +86,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 10,
+    marginVertical: 10,
+    marginHorizontal: 20,
   },
   leaderName: {
     fontSize: 17,
@@ -101,7 +101,8 @@ const styles = StyleSheet.create({
   addView: {
     flexDirection: 'row',
     marginTop: 15,
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
+
   },
 
   addText: {
@@ -110,11 +111,14 @@ const styles = StyleSheet.create({
     color: COLORS.grayScale,
   },
   linear: {
-    width: '100%',
-    // height: '25%',
+    flex: 1,
     borderRadius: 15,
     marginTop: 15,
-    padding: 17,
+    marginHorizontal: 20,
+  },
+  box: {
+    flex: 1,
+    padding: 15,
   },
 });
 export default styles;
