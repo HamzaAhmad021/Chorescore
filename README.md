@@ -20,9 +20,3 @@ A React Native mobile application that helps families manage household chores th
 - React Native (Android)
 - RESTful APIs
 - JavaScript
-
----
-
-## 📸 Screenshots
-
-*Coming soon*
